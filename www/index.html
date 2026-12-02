@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e6e5dd">
+<title>聞き書き</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"%3E%3Crect width="1000" height="1000" rx="30" fill="#bb2f1c"/%3E%3Cpath transform="translate(500 500) scale(0.78300 -0.78300) translate(-521 -369)" d="M604 388V313H405V388ZM224 75 263 1C273 4 281 10 286 22C422 49 526 71 604 89V-48H614C644 -48 664 -34 664 -29V388H751C764 388 773 393 776 404C747 432 700 468 700 468L659 418H229L237 388H347V85ZM604 284V207H405V284ZM604 177V110L405 90V177ZM372 745V660H163V745ZM99 774V-78H110C141 -78 163 -61 163 -51V510H372V470H381C402 470 434 485 435 491V736C451 739 466 747 472 754L397 811L363 774H168L99 808ZM163 631H372V540H163ZM835 745V660H616V745ZM554 774V472H563C589 472 616 486 616 493V510H835V25C835 10 830 5 814 5C797 5 711 11 711 11V-5C750 -10 771 -18 784 -29C796 -39 801 -57 804 -78C890 -69 899 -36 899 17V732C920 736 936 745 943 753L859 816L825 774H621L554 804ZM616 631H835V540H616Z" fill="#f4f1ea"/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-s="ready">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="dry" x="-30%" y="-2%" width="160%" height="104%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".32 .018" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -.5" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
+<filter id="bleed" x="-60%" y="-2%" width="220%" height="104%"><feGaussianBlur stdDeviation="1.8"/></filter>
+<filter id="wash" x="-80%" y="-4%" width="260%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="9" result="n"/><feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="b"/><feDisplacementMap in="b" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="fibre" x="-40%" y="-2%" width="180%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".9 .05" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+
+<button id="cfg" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M18.41 10.43 L20.48 10.55 L20.48 13.45 L18.41 13.57 L17.64 15.42 L19.02 16.96 L16.96 19.02 L15.42 17.64 L13.57 18.41 L13.45 20.48 L10.55 20.48 L10.43 18.41 L8.58 17.64 L7.04 19.02 L4.98 16.96 L6.36 15.42 L5.59 13.57 L3.52 13.45 L3.52 10.55 L5.59 10.43 L6.36 8.58 L4.98 7.04 L7.04 4.98 L8.58 6.36 L10.43 5.59 L10.55 3.52 L13.45 3.52 L13.57 5.59 L15.42 6.36 L16.96 4.98 L19.02 7.04 L17.64 8.58 Z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+<main id="page"></main>
+<footer>
+  <div id="cap" aria-live="polite"></div>
+  <div id="pick" role="group"><button data-u="10" aria-label="10 seconds">十</button><button data-u="15" aria-label="15 seconds">十五</button><button data-u="30" aria-label="30 seconds">三十</button></div>
+  <button id="dot" aria-label="Record"></button>
+</footer>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" hidden>
+  <div class="sh-top"><h2 id="sh-t" data-t="設定|Settings"></h2><button id="close" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg></button></div>
+
+  <h3 class="sec" data-t="描く|Drawing"></h3>
+  <small class="sec-note" data-t="描き方を変えても、録音はそのままです。|Changing how recordings are drawn never changes the sound."></small>
+  <div class="row"><span data-t="筆|Brush"></span><div class="chips brushes" data-k="brush"><button data-v="ink"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="墨|Ink"></span></span></button><button data-v="hone"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="骨|Bone"></span></span></button><button data-v="living"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="運筆|Living"></span></span></button><button data-v="hihaku"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="飛白|Flying White"></span></span></button><button data-v="ito"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="糸|Thread"></span></span></button><button data-v="samon"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="砂紋|Raked Sand"></span></span></button><button data-v="ten"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="点|Stipple"></span></span></button><button data-v="bamboo"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="竹|Bamboo"></span></span></button><button data-v="smoke"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="煙|Smoke"></span></span></button><button data-v="lines"><span class="pv" aria-hidden="true"></span><span class="lw"><span class="bl" data-t="罫|Lines"></span></span></button></div><small id="pv-note"></small></div>
+  <div class="row"><span data-t="墨色|Ink colour"></span><div class="chips" data-k="tone"><button data-v="sumi" data-t="濃墨|Dark"></button><button data-v="pale" data-t="淡墨|Pale"></button><button data-v="indigo" data-t="藍墨|Indigo"></button><button data-v="warm" data-t="茶墨|Warm"></button></div></div>
+  <div class="row"><span data-t="紙|Paper"></span><div class="chips" data-k="paper"><button data-v="auto" data-t="自動|Auto"></button><button data-v="washi" data-t="和紙|Washi"></button><button data-v="white" data-t="白|White"></button><button data-v="night" data-t="夜|Night"></button></div></div>
+  <div class="row"><span data-t="再生位置|Playhead"></span><div class="chips" data-k="ph"><button data-v="line" data-t="線|Line"></button><button data-v="dot" data-t="点|Dot"></button><button data-v="reveal" data-t="浮かぶ|Reveal"></button></div></div>
+  <details class="more"><summary data-t="細部|Details"></summary>
+  <div class="row"><span data-t="太さ|Size"></span><div class="chips" data-k="size"><button data-v="thin" data-t="細|Thin"></button><button data-v="mid" data-t="中|Medium"></button><button data-v="bold" data-t="太|Bold"></button></div></div>
+  <div class="row"><span data-t="間|Spacing"></span><div class="chips" data-k="space"><button data-v="close" data-t="狭|Close"></button><button data-v="mid" data-t="中|Medium"></button><button data-v="airy" data-t="広|Airy"></button></div></div>
+  <div class="row"><span data-t="感度|Sensitivity"></span><div class="chips" data-k="sens"><button data-v="0" data-t="低|Low"></button><button data-v="1" data-t="中|Medium"></button><button data-v="2" data-t="高|High"></button></div><small data-t="高いほど、小さな音も濃く描きます。|Higher draws quiet sounds darker."></small></div>
+  </details>
+
+  <h3 class="sec" data-t="録る|Recording"></h3>
+  <div class="row"><span data-t="音質|Sound quality"></span><div class="chips" data-k="q"><button data-v="std" data-t="標準|Standard"></button><button data-v="raw" data-t="原音|Lossless"></button></div><small id="q-note"></small></div>
+
+  <h3 class="sec" data-t="ファイル|Files"></h3>
+  <div class="row"><span data-t="保存先|Saved in"></span><div id="where"></div><button class="act" id="pick-folder" hidden></button><small id="where-note"></small></div>
+  <div class="row"><span data-t="書き出し|Export"></span><button class="act" id="export" data-t="写しを保存する|Save a copy (.zip)"></button><span class="lab" data-t="形式|Format"></span><div class="chips" data-k="fmt"><button data-v="orig" data-t="そのまま|As is"></button><button data-v="opus">Opus</button><button data-v="flac">FLAC</button><button data-v="wav">WAV</button></div><small id="fmt-note"></small><span class="lab" data-t="場所の印|Locations"></span><div class="chips" data-k="places"><button data-v="out" data-t="消す|Remove"></button><button data-v="in" data-t="残す|Keep"></button></div></div>
+  <div class="row"><span data-t="読み込み|Import"></span><button class="act" id="import" data-t="ファイルを選ぶ|Choose files"></button><small class="lines" data-t="書き出したファイルか音声(m4a・mp3)。
+すでにある録音は、二重になりません。|A Kikigaki export or audio file (m4a, mp3).
+Recordings you already have are skipped."></small><input id="file" type="file" accept=".zip,application/zip,audio/*,.m4a,.mp3,.wav,.flac,.ogg,.opus,.aac,.caf,.amr" multiple hidden></div>
+
+  <h3 class="sec" data-t="言葉|Language"></h3>
+  <div class="row"><div class="chips" data-k="lang"><button data-v="ja">日本語</button><button data-v="en">English</button></div><span class="lab" data-t="長さの表示|Durations"></span><div class="chips" data-k="num"><button data-v="kanji">十 · 十五 · 三十</button><button data-v="arabic">10s · 15s · 30s</button></div></div>
+
+  <h3 class="sec" data-t="この帳について|About"></h3>
+  <div class="about">
+    <p data-t="ひとつの録音が、ひと筆に。音のとおりに、上から下へ。|Each recording is one stroke, drawn top to bottom as it sounds."></p>
+    <p data-t="大きな音は太く、静かな音は細く。|Loud is thick. Quiet is thin."></p>
+    <p data-t="丸い終わりは、音の途中で止まった録音。尖った終わりは、消えていった音。|A round end: the sound was still going. A point: it faded away."></p>
+    <p data-t="一日一列、右から左へ。何もない日は余白のまま。朱の印は、場所を記した録音。|One column a day, right to left. Empty days stay blank. A red mark means you stamped the place."></p>
+    <p data-t="触れると聴けます。なぞると進みます。押し続けると消えます。|Tap to listen. Drag along a stroke to move through it. Hold to erase."></p>
+    <p data-t="つまむか日付に触れると、一年を見渡せます。|Pinch, or tap a date, to see the whole year."></p>
+    <p data-t="録音は、この端末から出ません。アカウントも、ネットワークもありません。|Recordings never leave this device. No accounts, no network."></p>
+  </div>
+  <p id="use"></p>
+  <p class="quiet">聞き書き 1.0.0 · GPL-3.0 · github.com/fevra-dev/kikigaki</p>
+</div>
+
+<script src="audio.js"></script>
+<script src="store.js"></script>
+<script src="features.js"></script>
+<script src="brush.js"></script>
+<script src="brushes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

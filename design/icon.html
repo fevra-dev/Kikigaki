@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style>
+<body><script>
+// The seal fills the icon: 聞 cut white into vermilion. ?s=size & bg=1 (vermilion ground) & round=1 (circle) & fg=1 (adaptive foreground: the letter alone) & mono=1 (themed-icon silhouette)
+// The letter is sized to clear every launcher mask: 62% of a square tile, 56% of a circle, 56% of the 72 dp an adaptive icon shows.
+const q=new URLSearchParams(location.search),S=+q.get('s')||512,bg=q.get('bg')==='1',round=q.get('round')==='1',fg=q.get('fg')==='1',mono=q.get('mono')==='1';
+const D="M604 388V313H405V388ZM224 75 263 1C273 4 281 10 286 22C422 49 526 71 604 89V-48H614C644 -48 664 -34 664 -29V388H751C764 388 773 393 776 404C747 432 700 468 700 468L659 418H229L237 388H347V85ZM604 284V207H405V284ZM604 177V110L405 90V177ZM372 745V660H163V745ZM99 774V-78H110C141 -78 163 -61 163 -51V510H372V470H381C402 470 434 485 435 491V736C451 739 466 747 472 754L397 811L363 774H168L99 808ZM163 631H372V540H163ZM835 745V660H616V745ZM554 774V472H563C589 472 616 486 616 493V510H835V25C835 10 830 5 814 5C797 5 711 11 711 11V-5C750 -10 771 -18 784 -29C796 -39 801 -57 804 -78C890 -69 899 -36 899 17V732C920 736 936 745 943 753L859 816L825 774H621L554 804ZM616 631H835V540H616Z", gx=521, gy=369, gh=894;
+const h=S*(fg||mono?.56*72/108:round?.56:.62), c=S/2, sc=h/gh, shu='#bb2f1c', letter='#f4f1ea';
+const glyph=f=>`<path transform="translate(${c} ${c}) scale(${sc} ${-sc}) translate(${-gx} ${-gy})" d="${D}" fill="${f}"/>`;
+document.body.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">
+<defs><clipPath id="r"><circle cx="${c}" cy="${c}" r="${c}"/></clipPath></defs>
+<g ${round?'clip-path="url(#r)"':''}>${bg?`<rect width="${S}" height="${S}" fill="${shu}"/>`:''}${glyph(mono?'#000':letter)}</g></svg>`;
+</script>

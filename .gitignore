@@ -1,0 +1,14 @@
+node_modules/
+android/app/src/main/assets/public/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+ios/App/App/public/
+ios/App/build/
+ios/DerivedData/
+*.keystore
+.DS_Store
+dist/
+# test output (tests/web_flow.py writes screenshots and real mic exports here)
+t/

@@ -1,0 +1,4 @@
+kikigaki-serif.woff2 is a subset of Noto Serif JP (Regular), © Google LLC / Adobe,
+licensed under the SIL Open Font License, Version 1.1. https://openfontlicense.org
+Source: https://github.com/notofonts/noto-cjk (Serif/SubsetOTF/JP/NotoSerifJP-Regular.otf)
+Regenerate with: npm run font   (see scripts/font.sh)

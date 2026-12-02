@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">聞き書き</string>
+    <string name="title_activity_main">聞き書き</string>
+    <string name="tile_label">聞き書き</string>
+    <string name="recording">録音中</string>
+    <string name="channel_recording">録音</string>
+</resources>

@@ -1,0 +1,17 @@
+{
+  "appId": "dev.fevra.kikigaki",
+  "appName": "聞き書き",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#e6e5dd"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#e6e5dd",
+    "webContentsDebuggingEnabled": false
+  }
+}

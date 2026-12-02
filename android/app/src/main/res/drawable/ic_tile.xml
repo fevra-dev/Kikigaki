@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One brush stroke: wide at the start, tapering out. Tile and notification icon (white, tinted by the system). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12.6,2.2 C13.9,2.6 14.3,4.2 14.1,6.4 L13.6,12.5 C13.4,15.5 13,18.4 12.3,21.8 L11.9,21.8 C11.4,18.4 11,15.4 10.7,12.4 L10.2,6.6 C10,4.6 10.5,2.9 11.5,2.3 C11.8,2.1 12.2,2.1 12.6,2.2 Z" />
+</vector>

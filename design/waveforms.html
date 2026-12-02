@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聞き書き — brushes</title>
+<style>
+:root{--paper:#e6e5dd;--ink:#1b1c1d;--mute:#5c5b55;--line:#1b1c1d1f;--shu:#c9341f}
+body[data-paper="white"]{--paper:#f7f6f2}
+body[data-paper="dark"]{--paper:#141516;--ink:#e3e1d8;--mute:#8d8b83;--line:#e3e1d81f;--shu:#e5543c}
+body[data-tone="pale"]{--ink:#4a4c4f}
+body[data-tone="pale"][data-paper="dark"]{--ink:#a9a79f}
+body[data-tone="indigo"]{--ink:#1d2433}
+body[data-tone="indigo"][data-paper="dark"]{--ink:#c9d0e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",Georgia,serif;letter-spacing:.04em;transition:background .4s,color .4s}
+header{padding:40px 28px 8px;max-width:1100px;margin:auto}
+h1{margin:0;font-weight:400;font-size:22px}
+header p{margin:6px 0 0;color:var(--mute);font-size:13px;max-width:640px}
+.controls{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line);padding:12px 28px;display:flex;flex-wrap:wrap;gap:10px 28px;max-width:1100px;margin:auto;font-size:12px;color:var(--mute)}
+.controls label{display:flex;align-items:center;gap:8px}
+.controls input[type=range]{width:110px;accent-color:var(--ink)}
+.controls select,.controls button{font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:2px 0;cursor:pointer}
+main{max-width:1100px;margin:auto;padding:8px 28px 80px}
+section{padding:28px 0;border-bottom:1px solid var(--line)}
+section h2{margin:0;font-weight:400;font-size:18px}
+section h2 small{font-size:13px;color:var(--mute);margin-left:10px}
+section .tag{font-size:11px;color:var(--shu);margin-left:10px;letter-spacing:.08em}
+section p{margin:4px 0 16px;font-size:12px;color:var(--mute);max-width:720px}
+.row{display:flex;direction:rtl;gap:var(--gap,18px);overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.col{direction:ltr;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:40px}
+.col i{font-style:normal;font-size:12px;color:var(--mute);writing-mode:vertical-rl;height:2.6em}
+.col svg{display:block;overflow:visible}
+stop{stop-color:var(--ink)}
+.ink{fill:var(--ink)}.line{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}.faint{opacity:.4}.gap{fill:none;stroke:var(--paper)}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+</style>
+</head>
+<body data-paper="washi" data-tone="sumi">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="dry" x="-30%" y="-2%" width="160%" height="104%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".32 .018" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -.5" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
+<filter id="bleed" x="-60%" y="-2%" width="220%" height="104%"><feGaussianBlur stdDeviation="1.8"/></filter>
+<filter id="wash" x="-80%" y="-4%" width="260%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="9" result="n"/><feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="b"/><feDisplacementMap in="b" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="fibre" x="-40%" y="-2%" width="180%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".9 .05" numOctaves="1" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+
+<header>
+  <h1>聞き書き — brushes</h1>
+  <p class="legend" style="font-size:12px">声 a voice saying ki·ki·ga·ki twice · 静 a quiet room · 電車 a train passing · 鳥 birds at dawn · 雨 rain · 拍 one clap, then silence</p>
+  <p>The same takes drawn twelve ways. One is built directly from the calligraphy research (研), six are new candidates (新), and five are the brushes already in the app. Every style is drawn only from each take's loudness (dBFS every 100 ms), so any of them could be offered without touching a single file. The sample takes are simulated; open one of your own exports to see your real recordings.</p>
+</header>
+
+<div class="controls">
+  <label>Size <input id="size" type="range" min=".6" max="1.6" step=".05" value="1"></label>
+  <label>Length <input id="len" type="range" min="5" max="14" step=".5" value="9"></label>
+  <label>Spacing <input id="gap" type="range" min="6" max="48" step="1" value="18"></label>
+  <label>Sensitivity <select id="sens"><option value="0">Low</option><option value="1" selected>Mid</option><option value="2">High</option></select></label>
+  <label>Ink <select id="tone"><option value="sumi">濃墨 Dark</option><option value="pale">淡墨 Pale</option><option value="indigo">藍墨 Indigo</option></select></label>
+  <label>Paper <select id="paper"><option value="washi">和紙 Washi</option><option value="white">白 White</option><option value="dark">夜 Night</option></select></label>
+  <label><button id="open">Open an export…</button><input id="file" type="file" accept=".zip" hidden></label>
+</div>
+<main id="out"></main>
+
+<script>
+'use strict';
+/* ---------- seeded randomness so every redraw is identical ---------- */
+const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = x => (x = clamp(x), x * x * (3 - 2 * x));
+const FLOOR = [-48, -58, -68], RANGE = 46;
+let uid = 0;
+
+/* ---------- sample takes (simulated loudness, dBFS per 100 ms) ---------- */
+function samples() {
+  const r = rng(7), room = (d, base = -50) => { const e = []; let v = base; for (let i = 0; i < d * 10; i++) { v += (r() - .5) * 4 + (base - v) * .1; e.push(v); } return e; };
+  const voice = room(10); for (const t0 of [18, 58]) [0, 3, 6, 10].forEach((o, j) => { for (let i = 0; i < 3; i++) voice[t0 + o + i] = -15 - [2, 4, 0, 6][j] - i * 6 + (r() - .5) * 2; });
+  const quiet = room(15, -55);
+  const train = room(30, -46).map((v, i) => { const t = i / 300, s = Math.exp(-((t - .5) ** 2) / .03); return Math.max(v, -46 + s * 36 + (r() - .5) * 4); });
+  const birds = room(15, -48); for (let k = 0; k < 22; k++) { const at = Math.floor(r() * 148); birds[at] = -14 - r() * 10; birds[at + 1] = -24 - r() * 8; }
+  const rain = room(30, -27).map(v => v + (r() - .5) * 5);
+  const clap = room(10, -58); clap[8] = -6; for (let i = 9; i < 40; i++) clap[i] = -6 - (i - 8) * 1.6 + (r() - .5) * 2;
+  const R = a => a.map(v => Math.round(Math.max(-90, Math.min(0, v))));
+  return [
+    { label: '声', dur: 10, db: R(voice), id: 1 },
+    { label: '静', dur: 15, db: R(quiet), id: 2 },
+    { label: '電車', dur: 30, db: R(train), id: 3 },
+    { label: '鳥', dur: 15, db: R(birds), id: 4 },
+    { label: '雨', dur: 30, db: R(rain), id: 5 },
+    { label: '拍', dur: 10, db: R(clap), id: 6 },
+  ];
+}
+
+/* ---------- what every brush can know about a take ---------- */
+function features(t, sens) {
+  const fl = FLOOR[sens], db = t.db, n = db.length;
+  const env = db.map(v => clamp((v - fl) / RANGE));
+  const onset = db.map((v, i) => i ? Math.max(0, v - db[i - 1]) : 0);                 // rises in level: attacks
+  const dwell = env.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 4); j <= i; j++) { s += env[j]; c++; } return s / c; });  // sustained sound
+  // ink in the brush: spent by pressure, refilled by a strong attack (a re-dip)
+  let L = 1; const load = env.map((v, i) => { if (onset[i] > 9) L = Math.min(1, L + .55); L = Math.max(.08, L - (.006 + .022 * v)); return L; });
+  const tail = env.slice(-5).reduce((a, b) => a + b, 0) / 5;
+  return { env, onset, dwell, load, n, end: tail > .42 ? 'tome' : 'harai' };
+}
+const box = (W, H, body, defs = '') => `<svg viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" width="${W.toFixed(1)}" height="${H.toFixed(1)}" aria-hidden="true">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>`;
+const grad = (id, n, f) => { const m = Math.min(n, 48); let o = ''; for (let j = 0; j < m; j++) { const i = Math.round(j * (n - 1) / (m - 1)); o += `<stop offset="${(j / (m - 1)).toFixed(3)}" stop-opacity="${clamp(f(i)).toFixed(2)}"/>`; } return `<linearGradient id="${id}" x2="0" y2="1">${o}</linearGradient>`; };
+const outline = (n, H, xc, half) => { const L = [], R = []; for (let i = 0; i < n; i++) { const y = (H * i / (n - 1)).toFixed(1), x = xc(i), h = half(i); L.push(`${(x - h).toFixed(1)},${y}`); R.unshift(`${(x + h).toFixed(1)},${y}`); } return `M${L.join('L')}L${R.join('L')}Z`; };
+const perSecond = (env, d) => { const o = []; for (let s = 0; s < Math.round(d); s++) { const a = env.slice(s * 10, s * 10 + 10); o.push(a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0); } return o; };
+
+/* ---------- the brushes ---------- */
+const STYLES = [
+  /* ===== from the research ===== */
+  { key: 'hone', name: '骨 Bone', new: true, research: true,
+    note: 'Built from the calligraphy research. An even, tensioned spine ("much bone") that swells only at real peaks, so it never turns into an "ink-pig". A hidden-tip press at the start. It ends in a dewdrop (垂露) if the sound was cut off, or a hanging needle (懸針) if it faded: even to the end, pointed only at the very tip. The brush only ever runs dry; quiet passages move fast, so white streaks open along the stroke (飛白), and only sustained sound bleeds: dark core, darker rim, grey halo.',
+    draw(t, f, S, z) {
+      const { env, dwell, n, end } = f, k = S / 11 * z, H = t.dur * S, W = 36 * k, cx = W / 2, id = 'B' + uid++, r = rng(t.id * 53 + 7);
+      let L = 1; const load = env.map(v => (L = Math.max(.12, L - .0032 * (.6 + v)), L));          // a reservoir that only empties
+      const speed = dwell.map(v => 1 - v);                                                          // quiet = the brush moving fast
+      const dry = env.map((v, i) => clamp((1 - load[i]) * .9 + speed[i] * .55 - .38));             // kasure needs dryness and speed together
+      const prof = i => { const u = i / (n - 1); let p = u < .035 ? .78 + .22 * Math.sin(u / .035 * Math.PI / 2) : 1;
+        if (end === 'harai' && u > .94) p *= Math.pow((1 - u) / .06, .9); return p; };
+      const half = i => 3.4 * k * (0.85 + .7 * ss((env[i] - .5) / .4)) * prof(i);                  // bone first; flesh only at peaks
+      const xc = i => cx + Math.sin(i / (n - 1) * 2.2 + .4) * .6 * k;
+      const core = outline(n, H, xc, half), halo = outline(n, H, xc, i => half(i) * 2.1);
+      const wet = i => ss((dwell[i] - .45) / .35) * load[i];
+      let streaks = '';
+      for (let q = 0; q < 7; q++) { const u = (r() * 2 - 1) * .7, wq = (.25 + r() * .45) * k;
+        streaks += `<path d="M${Array.from({ length: n }, (_, i) => `${(xc(i) + u * half(i)).toFixed(1)} ${(H * i / (n - 1)).toFixed(1)}`).join('L')}" style="fill:none;stroke:var(--paper);stroke-width:${wq.toFixed(2)}" stroke-opacity="1" mask="url(#${id}m)"/>`; }
+      const head = half(3), tail = half(n - 1);
+      const cap = end === 'tome' ? `<ellipse class="ink" cx="${xc(n - 1).toFixed(1)}" cy="${(H - tail * .7).toFixed(1)}" rx="${(tail * 1.08).toFixed(1)}" ry="${(tail * .95).toFixed(1)}"/>` : '';
+      const defs = grad(id + 'h', n, i => wet(i) * .32) + grad(id + 'r', n, i => wet(i) * .6) + grad(id + 'k', n, i => .55 + .45 * load[i])
+        + grad(id + 's', n, i => dry[i]) + `<mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W.toFixed(1)}" height="${H.toFixed(1)}"><rect width="${W.toFixed(1)}" height="${H.toFixed(1)}" fill="url(#${id}sw)"/></mask>`
+        + grad(id + 'sw', n, i => dry[i]).replace('<linearGradient', '<linearGradient gradientUnits="objectBoundingBox"').replace(/stop-opacity/g, 'style="stop-color:#fff" stop-opacity');
+      return box(W, H, `<path d="${halo}" fill="url(#${id}h)" filter="url(#wash)"/><path d="${core}" fill="url(#${id}k)"/><path d="${core}" style="fill:none;stroke:var(--ink);stroke-width:${(.7 * k).toFixed(2)}" stroke-opacity="1" opacity=".5" fill-opacity="0"/>${streaks}<ellipse class="ink" cx="${xc(0).toFixed(1)}" cy="${(head * .7).toFixed(1)}" rx="${(head * 1.12).toFixed(1)}" ry="${(head * .95).toFixed(1)}"/>${cap}`, defs);
+    } },
+  /* ===== new candidates ===== */
+  { key: 'living', name: '運筆 Living brush', new: true,
+    note: 'Ink behaves like ink. The brush runs dry as the take goes on; a strong attack re-dips it. It enters with a hidden tip (蔵鋒), and ends with a stop (止め) if the sound was cut off, or a sweeping release (払い) if it faded. Sustained sound bleeds; brief sound does not.',
+    draw(t, f, S, z) {
+      const { env, load, dwell, n, end } = f, k = S / 11 * z, H = t.dur * S, W = 34 * k, cx = W / 2, id = 'L' + uid++;
+      const prof = i => { const u = i / (n - 1); let p = u < .04 ? .7 + .3 * Math.sin(u / .04 * Math.PI / 2) : 1;
+        if (end === 'harai' && u > .8) p *= Math.pow((1 - u) / .2, .75) * .95 + .05; if (end === 'tome' && u > .97) p *= .85; return p; };
+      const half = i => (1.3 + env[i] * 12 * (.55 + .45 * load[i])) * k * prof(i) / 2;
+      const xc = i => { const u = i / (n - 1); return cx + Math.sin(u * 2.4 + .5) * .8 * k - (end === 'harai' && u > .8 ? Math.pow((u - .8) / .2, 2) * 3 * k : 0); };
+      const core = outline(n, H, xc, half), wide = outline(n, H, xc, i => half(i) * 1.6);
+      const wet = i => ss((env[i] - .35) / .35) * load[i], dry = i => clamp(1 - load[i] * (.6 + env[i]));
+      const defs = grad(id + 'b', n, i => wet(i) * ss((dwell[i] - .3) / .4) * .45) + grad(id + 'w', n, i => .15 + .85 * (1 - dry(i))) + grad(id + 'd', n, i => dry(i) * .95);
+      let cap = '';
+      if (end === 'tome') { const h = half(n - 1); cap = `<ellipse class="ink" cx="${xc(n - 1).toFixed(1)}" cy="${(H - h * .4).toFixed(1)}" rx="${(h * 1.05).toFixed(1)}" ry="${(h * .8).toFixed(1)}" opacity="${(.4 + .6 * load[n - 1]).toFixed(2)}"/>`; }
+      const top = `<ellipse class="ink" cx="${xc(0).toFixed(1)}" cy="${(half(2) * .5).toFixed(1)}" rx="${(half(2) * 1.1).toFixed(1)}" ry="${(half(2) * .9).toFixed(1)}"/>`;
+      return box(W, H, `<path d="${wide}" fill="url(#${id}b)" filter="url(#bleed)"/><path d="${core}" fill="url(#${id}w)"/><path d="${core}" fill="url(#${id}d)" filter="url(#dry)"/>${top}${cap}`, defs);
+    } },
+  { key: 'hihaku', name: '飛白 Flying white', new: true,
+    note: 'The dry-brush mark drawn bristle by bristle. Each of fourteen hairs carries its own ink; as the brush empties or the sound grows quiet, the outer hairs lift first and white paper shows through, the "flying white" of a fast, dry stroke.',
+    draw(t, f, S, z) {
+      const { env, load, n } = f, k = S / 11 * z, H = t.dur * S, W = 34 * k, cx = W / 2, r = rng(t.id * 97 + 3), N = 14;
+      const hairs = Array.from({ length: N }, (_, j) => ({ u: (j / (N - 1)) * 2 - 1, th: .15 + r() * .55 }));
+      let body = '';
+      for (const h of hairs) {
+        let d = '', on = false;
+        for (let i = 0; i < n; i++) {
+          const w = (1.5 + env[i] * 13) * k, x = cx + h.u * w / 2 + Math.sin(i * .05 + h.u) * .3 * k, y = H * i / (n - 1);
+          const ink = load[i] * (.35 + .65 * env[i]) - Math.abs(h.u) * .25;
+          const vis = ink > h.th * .6;
+          if (vis) { d += (on ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); on = true; } else on = false;
+        }
+        body += `<path class="line" style="stroke-width:${(1.25 * k).toFixed(2)};opacity:${(.75 + .25 * (1 - Math.abs(h.u))).toFixed(2)}" d="${d}"/>`;
+      }
+      return box(W, H, `<g filter="url(#fibre)">${body}</g>`);
+    } },
+  { key: 'wash', name: '滲 Wash', new: true,
+    note: 'Ink painting rather than writing. A pale, wide wash (淡墨) blooms where the sound lingered, its edge slightly darker where the pigment settles, with a thin dark line of 濃墨 tracing the moment through it.',
+    draw(t, f, S, z) {
+      const { env, dwell, n } = f, k = S / 11 * z, H = t.dur * S, W = 40 * k, cx = W / 2, id = 'W' + uid++;
+      const xc = i => cx + Math.sin(i / (n - 1) * 3.1 + .3) * 1.2 * k;
+      const wash = outline(n, H, xc, i => (2 + dwell[i] * 16) * k / 2);
+      const line = outline(n, H, xc, i => (.5 + env[i] * 2.4) * k / 2);
+      const defs = grad(id + 'a', n, i => .1 + dwell[i] * .35);
+      return box(W, H, `<path d="${wash}" fill="url(#${id}a)" filter="url(#wash)"/><path d="${wash}" class="line" style="stroke-width:${(.6 * k).toFixed(2)};opacity:.18" filter="url(#wash)"/><path d="${line}" class="ink"/>`, defs);
+    } },
+  { key: 'ito', name: '糸 Thread', new: true,
+    note: 'The most minimal: a single hairline (遊糸) that thickens only slightly with sound, and sways where it was loud, like a thread in a draft. Silence is a straight line.',
+    draw(t, f, S, z) {
+      const { env, n } = f, k = S / 11 * z, H = t.dur * S, W = 30 * k, cx = W / 2;
+      const r = rng(t.id * 13 + 1); let ph = 0, drift = 0; const xs = env.map(v => { ph += .06 + v * .16 + r() * .05; drift += (r() - .5) * .3 * v; drift *= .96; return cx + (Math.sin(ph) * v * 5 + drift) * k; });
+      return box(W, H, `<path d="${outline(n, H, i => xs[i], i => (.35 + env[i] * 1.3) * k)}" class="ink"/>`);
+    } },
+  { key: 'samon', name: '砂紋 Raked sand', new: true,
+    note: 'From the dry garden (枯山水). Five raked lines run the length of the take and part around loud moments the way sand ripples around a stone. Quiet passages are calm parallel lines.',
+    draw(t, f, S, z) {
+      const { env, n } = f, k = S / 11 * z, H = t.dur * S, W = 40 * k, cx = W / 2;
+      const sm = env.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 3); j <= Math.min(n - 1, i + 3); j++) { s += env[j] * (1 - Math.abs(j - i) / 4); c += 1 - Math.abs(j - i) / 4; } return s / c; });
+      let body = '';
+      [-2, -1, 0, 1, 2].forEach(j => {
+        const pts = sm.map((v, i) => `${(cx + j * 3.2 * k + j * ss((v - .2) / .6) * 4 * k + (j === 0 ? 0 : 0)).toFixed(1)} ${(H * i / (n - 1)).toFixed(1)}`);
+        body += `<path class="line" style="stroke-width:${((j === 0 ? 1.1 : .7) * k).toFixed(2)};opacity:${j === 0 ? 1 : .7}" d="M${pts.join('L')}"/>`;
+      });
+      sm.forEach((v, i) => { if (v > .78 && (i === 0 || sm[i - 1] <= .78)) body += `<circle class="ink" cx="${cx}" cy="${(H * i / (n - 1)).toFixed(1)}" r="${(2 * k).toFixed(1)}"/>`; });
+      return box(W, H, body);
+    } },
+  { key: 'ten', name: '点 Stipple', new: true,
+    note: 'Drops of ink, one scatter every tenth of a second: more and darker where it was loud, a few faint specks where it was quiet. Rain looks like rain; a voice gathers into knots.',
+    draw(t, f, S, z) {
+      const { env, n } = f, k = S / 11 * z, H = t.dur * S, W = 34 * k, cx = W / 2, r = rng(t.id * 31 + 5);
+      let body = '';
+      for (let i = 0; i < n; i++) {
+        const c = Math.round(env[i] * 7 + (r() < .3 ? 1 : 0)), y0 = H * i / (n - 1);
+        for (let q = 0; q < c; q++) { const spread = (2 + env[i] * 12) * k, x = cx + (r() + r() - 1) * spread, y = y0 + (r() - .5) * S * .1;
+          body += `<circle class="ink" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${((.5 + r() * env[i] * 1.6) * k).toFixed(2)}" opacity="${(.35 + env[i] * .65).toFixed(2)}"/>`; }
+      }
+      return box(W, H, body);
+    } },
+  /* ===== in the app today ===== */
+  { key: 'ink', name: '墨 Ink', note: 'The current default: wet and bleeding where loud (nijimi), dry where quiet (kasure).',
+    draw(t, f, S, z) {
+      const { env, n } = f, k = S / 11 * z, H = t.dur * S, W = 32 * k, id = 'I' + uid++;
+      const xc = i => W / 2 + Math.sin(i / (n - 1) * 2.6 + .6) * .9 * k;
+      const wd = i => { const u = i / (n - 1); return (1.4 + env[i] * 11.5) * k * Math.min(1, .4 + u * 12) * Math.min(1, .18 + (1 - u) * 7); };
+      const core = outline(n, H, xc, i => wd(i) / 2), wet = i => ss((env[i] - .42) / .32);
+      return box(W, H, `<path d="${outline(n, H, xc, i => wd(i) * .775)}" fill="url(#${id}b)" filter="url(#bleed)"/><path d="${core}" fill="url(#${id}w)"/><path d="${core}" fill="url(#${id}d)" filter="url(#dry)"/>`,
+        grad(id + 'b', n, i => wet(i) * .3) + grad(id + 'w', n, wet) + grad(id + 'd', n, i => .92 * (1 - wet(i))));
+    } },
+  { key: 'bamboo', name: '竹 Bamboo', note: 'A node every second; the culm swells with sound.',
+    draw(t, f, S, z) {
+      const { env, n } = f, k = S / 11 * z, H = t.dur * S, W = 32 * k, cx = W / 2;
+      let nodes = ''; perSecond(env, t.dur).forEach((v, s) => { if (!s) return; const y = (s * S).toFixed(1), w = (2.6 + v * 9) * k; nodes += `M${(cx - w / 2 - 2 * k).toFixed(1)} ${y}h${(w + 4 * k).toFixed(1)}`; });
+      return box(W, H, `<path class="ink" d="${outline(n, H, () => cx, i => (1.6 + env[i] * 8) * k / 2)}"/><path class="gap" style="stroke-width:${(1.1 * k).toFixed(2)}" d="${nodes}"/><path class="line" style="stroke-width:${(.9 * k).toFixed(2)}" d="${nodes}" transform="translate(0 ${(1.4 * k).toFixed(1)})"/>`);
+    } },
+  { key: 'smoke', name: '煙 Smoke', note: 'Two threads that drift apart when it is loud.',
+    draw(t, f, S, z) {
+      const { env, n } = f, k = S / 11 * z, H = t.dur * S, W = 32 * k, cx = W / 2, a = [], b = [];
+      env.forEach((v, i) => { const y = (H * i / (n - 1)).toFixed(1); a.push(`${(cx + v * 11 * k * Math.sin(i * .23)).toFixed(1)} ${y}`); b.push(`${(cx + v * 7 * k * Math.sin(i * .15 + 2)).toFixed(1)} ${y}`); });
+      return box(W, H, `<path class="line" style="stroke-width:${(1.3 * k).toFixed(2)}" d="M${a.join('L')}"/><path class="line faint" style="stroke-width:${(.8 * k).toFixed(2)}" d="M${b.join('L')}"/>`);
+    } },
+  { key: 'beads', name: '珠 Beads', note: 'One bead per second; count them to read the length.',
+    draw(t, f, S, z) {
+      const { env } = f, k = S / 11 * z, H = t.dur * S, W = 32 * k, cx = W / 2;
+      let s = `<path class="line faint" style="stroke-width:${(.5 * k).toFixed(2)}" d="M${cx} 0V${H.toFixed(1)}"/>`;
+      perSecond(env, t.dur).forEach((v, i) => { s += `<circle class="ink" cx="${cx}" cy="${((i + .5) * S).toFixed(1)}" r="${Math.min(S * .48, (1.2 + v * 5.5) * k).toFixed(2)}"/>`; });
+      return box(W, H, s);
+    } },
+  { key: 'lines', name: '罫 Lines', note: 'A ruled mark every 0.3 s, as long as the sound was loud.',
+    draw(t, f, S, z) {
+      const { env, n } = f, k = S / 11 * z, H = t.dur * S, W = 32 * k, cx = W / 2;
+      let p = ''; for (let i = 0; i < n; i += 3) { const w = (1.5 + env[i] * 24) * k, y = (H * i / (n - 1)).toFixed(1); p += `M${(cx - w / 2).toFixed(1)} ${y}h${w.toFixed(1)}`; }
+      return box(W, H, `<path class="line" style="stroke-width:${(.9 * k).toFixed(2)};stroke-linecap:butt" d="${p}"/>`);
+    } },
+];
+
+/* ---------- page ---------- */
+let TAKES = samples(), real = false;
+const $ = s => document.querySelector(s);
+function draw() {
+  uid = 0;
+  const S = +$('#len').value, z = +$('#size').value, sens = +$('#sens').value;
+  document.body.style.setProperty('--gap', $('#gap').value + 'px');
+  const fs = TAKES.map(t => features(t, sens));
+  $('#out').innerHTML = STYLES.map(st => `<section><h2>${st.name}${st.research ? '<span class="tag">研 research</span>' : st.new ? '<span class="tag">新</span>' : ''}</h2><p>${st.note}</p><div class="row">${
+    TAKES.map((t, i) => `<div class="col"><i>${t.label}</i>${st.draw(t, fs[i], S, z)}</div>`).join('')}</div></section>`).join('')
+    + (real ? '' : '<p class="note">Simulated takes. Open an export (Settings → Export in the app) to draw your own.</p>');
+}
+['size', 'len', 'gap', 'sens'].forEach(id => $('#' + id).addEventListener('input', draw));
+$('#tone').onchange = e => { document.body.dataset.tone = e.target.value; };
+$('#paper').onchange = e => { document.body.dataset.paper = e.target.value; };
+
+/* ---------- open a Kikigaki export (stored ZIP + kikigaki.json); nothing leaves this page ---------- */
+function unzip(buf) {
+  const b = new Uint8Array(buf), v = new DataView(buf), out = {}, dec = new TextDecoder();
+  let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw new Error('not a zip');
+  let p = v.getUint32(e + 16, true);
+  for (let i = 0, n = v.getUint16(e + 10, true); i < n; i++) {
+    const size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), el = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = dec.decode(b.subarray(p + 46, p + 46 + nl)), start = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true);
+    if (name === 'kikigaki.json') out[name] = b.slice(start, start + size);
+    p += 46 + nl + el + cl;
+  }
+  return out;
+}
+$('#open').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const meta = JSON.parse(new TextDecoder().decode(unzip(await f.arrayBuffer())['kikigaki.json']));
+    TAKES = meta.takes.slice(-10).map((t, i) => { const d = new Date(t.id + (t.tz || 0) * 60000); return { id: i + 11, dur: t.dur, db: t.db, label: `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` }; });
+    real = true; draw();
+  } catch { alert('That file is not a Kikigaki export.'); }
+};
+draw();
+</script>
+</body>
+</html>

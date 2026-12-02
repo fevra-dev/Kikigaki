@@ -1,0 +1,34 @@
+# Draft recipe for fdroiddata (https://gitlab.com/fdroid/fdroiddata/-/tree/master/metadata).
+# Submit as metadata/dev.fevra.kikigaki.yml in a merge request once the repo is public and v1.0.0 is tagged.
+Categories:
+  - Multimedia
+License: GPL-3.0-or-later
+AuthorName: Fev
+AuthorWebSite: https://fevra.dev
+SourceCode: https://github.com/fevra-dev/kikigaki
+IssueTracker: https://github.com/fevra-dev/kikigaki/issues
+
+AutoName: 聞き書き
+
+RepoType: git
+Repo: https://github.com/fevra-dev/kikigaki.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    subdir: android/app
+    sudo:
+      - apt-get update
+      - apt-get install -y npm
+    init: cd ../.. && npm ci --ignore-scripts
+    prebuild: cd ../.. && sh scripts/prepare-android.sh
+    scandelete:
+      - node_modules/@capacitor/ios
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1

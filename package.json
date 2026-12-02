@@ -1,0 +1,28 @@
+{
+  "name": "kikigaki",
+  "version": "1.0.0",
+  "private": true,
+  "description": "\u805e\u304d\u66f8\u304d \u2014 a sound diary. One take a moment, drawn as an ink stroke. Nothing leaves the device.",
+  "license": "GPL-3.0-or-later",
+  "author": "Fev <fevra.dev>",
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npm run sync && cd android && ./gradlew assembleRelease",
+    "serve": "python3 -m http.server 8765 -d www",
+    "single": "node scripts/single.mjs",
+    "test": "sh scripts/test.sh"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0",
+    "spdx-license-list": "6.12.0"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "8.0.1",
+    "@capacitor/android": "8.6.0",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.6.0",
+    "@capacitor/share": "8.0.3"
+  }
+}

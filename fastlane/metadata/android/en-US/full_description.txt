@@ -1,0 +1,21 @@
+<p><i>Kikigaki</i> (聞き書き) means "writing down what you hear." Record 10, 15 or 30 seconds of sound, and it is drawn as one vertical ink stroke: thick where it was loud, thin where it was quiet. Days run right to left like a page of vertical writing. Empty days stay blank.</p>
+
+<p><b>One recording, one stroke.</b> No trimming, no retakes. To erase a stroke, hold it until it fades away.</p>
+
+<p><b>Listen.</b> Tap a stroke to hear it. Drag along it to move through the sound. Pinch, or tap a date, to see the whole year at once.</p>
+
+<p><b>Ten brushes.</b> Living, Ink, Bone, Flying White, Thread, Raked Sand, Stipple, Bamboo, Smoke and Lines. Four ink colours, and washi, white or night paper. Changing the brush never changes the sound.</p>
+
+<p><b>The seal.</b> After recording, a small vermilion seal appears. Press it to mark where you were, as a city, a neighbourhood or an exact spot. If you don't press it, no location is saved.</p>
+
+<p><b>Yamabiko (echo).</b> Where you have recorded before, older strokes from that place appear faintly. Touch one to hear how it sounded then.</p>
+
+<p><b>Quick Settings tile.</b> Record from the notification shade without opening the app.</p>
+
+<p><b>Unprocessed sound.</b> Echo cancellation, noise suppression and automatic gain are off, so you keep what was really there. Standard quality is Opus at 96 kbps; lossless is 24-bit FLAC.</p>
+
+<p><b>Your files.</b> Choose a folder and every recording is an ordinary audio file you can play anywhere, sync with Syncthing or any folder-sync app, and keep after uninstalling. Export everything as one archive in Opus, FLAC or WAV. Import an archive, or audio from your recorder app (m4a, mp3).</p>
+
+<p><b>Private by design.</b> The app has no Internet permission. No accounts, no analytics, no ads, no cloud backup. Nothing leaves your phone unless you export it.</p>
+
+<p>Japanese and English.</p>

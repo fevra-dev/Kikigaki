@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kikigaki</string>
+    <string name="title_activity_main">Kikigaki</string>
+    <string name="package_name">dev.fevra.kikigaki</string>
+    <string name="custom_url_scheme">dev.fevra.kikigaki</string>
+    <string name="tile_label">Kikigaki</string>
+    <string name="recording">Recording</string>
+    <string name="channel_recording">Recording</string>
+</resources>
