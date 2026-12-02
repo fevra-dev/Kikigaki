@@ -1,3 +1,13 @@
+APP ICON (since 2026-12-02): the brush 聞 — brush/
+  brush/source.jpg            the painting (framed, on washi)
+  design/brush-icon.py        lifts the ink off as alpha, regenerates the vermilion ground full-bleed, writes
+                              every launcher layer (background / foreground / monochrome), legacy, store and iOS icon
+  brush/icon-512|1024.png     the flat icon; brush/ink-1024.png and ground-1024.png the two layers
+  Rebuild: uv run --with pillow --with numpy --with scipy python design/brush-icon.py
+
+The files below are the earlier typeset seal, kept for reference. scripts/icons.py renders it and would
+overwrite the brush icons, so do not run it unless you mean to switch back.
+
 聞き書き — logo
 
 The seal: 聞 (kiku, "to listen"), cut white into vermilion (白文印). Straight, square, corner radius 3%.

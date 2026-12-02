@@ -5,13 +5,13 @@ Categories:
 License: GPL-3.0-or-later
 AuthorName: Fev
 AuthorWebSite: https://fevra.dev
-SourceCode: https://github.com/fevra-dev/kikigaki
-IssueTracker: https://github.com/fevra-dev/kikigaki/issues
+SourceCode: https://github.com/fevra-dev/Kikigaki
+IssueTracker: https://github.com/fevra-dev/Kikigaki/issues
 
 AutoName: 聞き書き
 
 RepoType: git
-Repo: https://github.com/fevra-dev/kikigaki.git
+Repo: https://github.com/fevra-dev/Kikigaki.git
 
 Builds:
   - versionName: 1.0.0

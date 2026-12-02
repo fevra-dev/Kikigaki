@@ -64,7 +64,7 @@ android/ ios/   Capacitor 8 projects
     RecorderPlugin.java   bridge to the service and inbox
     CaptureTile.java      Quick Settings tile
     CaptureActivity.java  invisible: starts a take from the tile
-design/         icon.html (the 聞 seal; scripts/icons.py renders every icon), logo/, logos.html, waveforms.html
+design/         brush-icon.py renders every app/store icon from logo/brush/source.jpg (the brush 聞); icon.html (the earlier typeset seal), logo/, logos.html, waveforms.html
 tests/          headless Chrome tests; mock-capacitor.js stands in for the native bridge
 fastlane/       F-Droid / store listing (en-US, ja-JP)
 fdroid/         draft fdroiddata recipe
@@ -93,7 +93,7 @@ iOS (needs macOS + current Xcode): `npx cap sync ios && npx cap open ios`, then 
 - [x] `dependenciesInfo` disabled (no Google-encrypted metadata block)
 - [x] fastlane metadata with icon and screenshots
 - [ ] Note for reviewers: `FOREGROUND_SERVICE_MICROPHONE` is used only for the ≤30 s take started by the person (button or tile)
-- [ ] Fill `[CONTACT EMAIL]` and `[EFFECTIVE DATE]` in PRIVACY.md and publish it at fevra.dev
+- [x] PRIVACY.md filled (contact, effective date); still to publish at fevra.dev
 - [ ] Publish repo, tag `v1.0.0`, open a merge request to fdroiddata with `fdroid/dev.fevra.kikigaki.yml`
 - [ ] Optional: reproducible builds (sign with your own key and add `AllowedAPKSigningKeys`)
 
