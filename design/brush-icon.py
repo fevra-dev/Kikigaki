@@ -5,9 +5,9 @@ Output is committed.
 
 The painting stops at a framed square on washi. The icon keeps the painting's own watercolour (its
 rawness is the point): the vermilion square, stepped inside its border line, stays where it is, and
-the margin is filled with the same painting's paper, ink removed and enlarged behind it. The ink is
-lifted off as an alpha layer at exactly the painting's scale and position, so the adaptive icon's
-background (paper) and foreground (ink) line up, and the monochrome themed icon is the ink alone.
+the margin is filled with the same painting's paper, ink removed and enlarged behind it. The whole
+face (original ink included) is the adaptive background; the foreground is empty. The ink is lifted
+off as an alpha layer only for the monochrome themed icon.
 """
 import os
 import numpy as np
@@ -54,17 +54,21 @@ INK = tuple(int(v) for v in ink_rgb)
 print('ink colour', INK, 'square', (x0, y0, x1, y1))
 
 
+# The face keeps the painting's ORIGINAL ink (its brown-black tone and dry-brush texture); a flat
+# single-colour ink layer read as printed. So the visible icon is one image, and the ink alpha is
+# used only for the monochrome themed icon, which is single-colour by definition.
+face_img = ground.copy()
+face_img.paste(Image.fromarray(np.clip(sq, 0, 255).astype(np.uint8)), (x0, y0), feather.filter(ImageFilter.GaussianBlur(10)))
+
+
 def face(size):
-    """The flat icon: paper with ink, size x size."""
-    g = ground.resize((size, size), Image.LANCZOS)
-    g.paste(Image.new('RGB', (size, size), INK), (0, 0), ink_face.resize((size, size), Image.LANCZOS))
-    return g
+    return face_img.resize((size, size), Image.LANCZOS)
 
 
 # The 108 dp layer = the face in the centre 72 dp plus an 18 dp ring (seen only in launcher motion),
 # filled by mirroring the face's edge.
 pad = N // 4
-ground_layer = Image.fromarray(np.pad(np.asarray(ground), ((pad, pad), (pad, pad), (0, 0)), mode='symmetric'))
+ground_layer = Image.fromarray(np.pad(np.asarray(face_img), ((pad, pad), (pad, pad), (0, 0)), mode='symmetric'))
 ink_layer = Image.new('L', (N + 2 * pad,) * 2, 0); ink_layer.paste(ink_face, (pad, pad))
 
 
@@ -79,7 +83,7 @@ for d, mult in {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}.i
     L = int(108 * mult); S = int(48 * mult); p = f'{RES}/mipmap-{d}'
     ground_layer.resize((L, L), Image.LANCZOS).save(f'{p}/ic_launcher_background.png')
     a = ink_layer.resize((L, L), Image.LANCZOS)
-    fg = Image.new('RGBA', (L, L), INK + (0,)); fg.putalpha(a); fg.save(f'{p}/ic_launcher_foreground.png')
+    Image.new('RGBA', (L, L), (0, 0, 0, 0)).save(f'{p}/ic_launcher_foreground.png')  # ink is in the background image
     mono = Image.new('RGBA', (L, L), (255, 255, 255, 0)); mono.putalpha(a); mono.save(f'{p}/ic_launcher_monochrome.png')
     flat = face(S)                                             # legacy (API 24-25)
     masked(flat, 'square').save(f'{p}/ic_launcher.png'); masked(flat, 'round').save(f'{p}/ic_launcher_round.png')
