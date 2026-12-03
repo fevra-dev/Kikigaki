@@ -157,7 +157,20 @@ const BRUSH = {
 /* ---------- the page ---------- */
 const GL = ['印', '市', '町', '所'], PL = [0, { d: 1, r: 12000 }, { d: 2, r: 1500 }, { d: 4, r: 200 }];
 const coord = p => { const d = PL[p.p].d; return `${Math.abs(p.lat).toFixed(d)}°${p.lat < 0 ? 'S' : 'N'}  ${Math.abs(p.lon).toFixed(d)}°${p.lon < 0 ? 'W' : 'E'}`; };
-const sealHTML = () => `<button id="seal" class="${lvl ? 'on' : ''}" aria-label="${T('この場所の印を押す', 'Stamp this place')}">${GL[lvl]}</button>`;
+// English seal: one pin family whose radius narrows with the precision (off · city · neighbourhood · exact).
+// Drawn on a 24-unit grid in currentColor, so the outline and stamped states colour them like the kanji.
+const SV = b => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const GI = [
+  // off: a pin holding a mic (this sound, here?). Backup if the mic reads poorly on phones, a pin with a plus:
+  // SV('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><path d="M12 7.3v5.4M9.3 10h5.4"/>'),
+  SV('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><rect x="10.75" y="5.6" width="2.5" height="5.2" rx="1.25" fill="currentColor" stroke="none"/><path d="M9 10.2a3 3 0 0 0 6 0M12 13.2v1.4" stroke-width="1.3"/>'),
+  // city: the same pin as the neighbourhood, inside a wide circle
+  SV('<circle cx="12" cy="12" r="9.6"/><path d="M12 18.3s-4.6-4.3-4.6-8a4.6 4.6 0 0 1 9.2 0c0 3.7-4.6 8-4.6 8z"/><circle cx="12" cy="10.3" r="1.5"/>'),
+  SV('<path d="M4.4 17.6a7.6 2.6 0 0 0 15.2 0M4.4 17.6a7.6 2.6 0 0 1 4.4-2.36M19.6 17.6a7.6 2.6 0 0 0-4.4-2.36"/><path d="M12 17.6s-4.6-4.3-4.6-8a4.6 4.6 0 0 1 9.2 0c0 3.7-4.6 8-4.6 8z"/><circle cx="12" cy="9.6" r="1.5"/>'),
+  SV('<circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>'),
+];
+const glyph = l => cfg.lang === 'en' ? GI[l] : GL[l];
+const sealHTML = () => `<button id="seal" class="${lvl ? 'on' : ''}" aria-label="${T('この場所の印を押す', 'Stamp this place')}">${glyph(lvl)}</button>`;
 const echoHTML = () => echoes.map((t, i) => `<div class="g" style="left:${[16, 84, 32][i]}%"><div class="gs" data-id="${t.id}" role="button" aria-label="${T('山彦', 'Echo')}: ${spoken(t)}" style="height:${(t.dur * S * .5).toFixed(1)}px">${stroke(t, S * .5, true)}</div><small>${label(when(t), 1)}</small></div>`).join('');
 // Empty days are paper, not gaps (余白): each one keeps a full column of blank washi, up to a week.
 // A longer absence is held to a week's width, so it reads as time passing without becoming a long scroll.
@@ -217,7 +230,7 @@ page.addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); setZo
 function tip(key, text) { if (kv.get('tip:' + key)) return false; kv.set('tip:' + key, 1); hint(text, 6500); return true; }
 function afterTake() {
   const n = takes.length;
-  if (n >= 1 && fresh && tip('seal', T('印に触れると、場所を記せます', 'Touch 印 to stamp where you are'))) return;
+  if (n >= 1 && fresh && tip('seal', T('印に触れると、場所を記せます', 'Touch the pin to stamp where you are'))) return;
   if (n >= 2 && Store.platform === 'android' && REC() && tip('tile', T('クイック設定から、すぐに録れます', 'Add the Quick Settings tile to record in one touch'))) return;
   if (n >= 4) tip('year', T('つまむと、一年を見渡せます', 'Pinch to see the whole year'));
 }
@@ -343,7 +356,7 @@ async function seal() {
   fresh.place = lvl ? { lat: +fix.lat.toFixed(PL[lvl].d), lon: +fix.lon.toFixed(PL[lvl].d), p: lvl } : null;
   try { await store.meta(fresh); } catch {}
   buzz(12);
-  const b = $('#seal'); if (b) { b.textContent = GL[lvl]; b.classList.toggle('on', !!lvl); }
+  const b = $('#seal'); if (b) { b.innerHTML = glyph(lvl); b.classList.toggle('on', !!lvl); }
   hint(lvl ? coord(fresh.place) : '', 0);
 }
 

@@ -10,5 +10,5 @@ ios/DerivedData/
 *.keystore
 .DS_Store
 dist/
-# test output (tests/web_flow.py writes screenshots and real mic exports here)
+# old test output (screenshots and real mic exports from the browser tests)
 t/

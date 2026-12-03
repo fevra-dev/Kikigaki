@@ -50,6 +50,7 @@ stop{stop-color:var(--ink)}
 
 #seal{margin-top:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--shu);border-radius:2px;color:var(--shu);font-size:15px;line-height:1;animation:in 1.2s .6s ease both;transition:background .3s,color .3s}
 #seal.on{background:var(--shu);color:var(--paper)}
+#seal svg{width:20px;height:20px;display:block}
 #seal:active{transform:scale(.9)}
 
 footer{display:flex;flex-direction:column;align-items:center;padding:8px 0 18px}
