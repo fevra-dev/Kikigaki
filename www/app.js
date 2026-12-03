@@ -161,8 +161,11 @@ const coord = p => { const d = PL[p.p].d; return `${Math.abs(p.lat).toFixed(d)}Â
 // Drawn on a 24-unit grid in currentColor, so the outline and stamped states colour them like the kanji.
 const SV = b => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
 const GI = [
-  SV('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/>'),
-  SV('<circle cx="12" cy="12" r="9.6"/><path d="M12 16.6s-3.4-3.1-3.4-5.8a3.4 3.4 0 0 1 6.8 0c0 2.7-3.4 5.8-3.4 5.8z"/>'),
+  // off: a pin holding a mic (this sound, here?). Backup if the mic reads poorly on phones, a pin with a plus:
+  // SV('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><path d="M12 7.3v5.4M9.3 10h5.4"/>'),
+  SV('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><rect x="10.75" y="5.6" width="2.5" height="5.2" rx="1.25" fill="currentColor" stroke="none"/><path d="M9 10.2a3 3 0 0 0 6 0M12 13.2v1.4" stroke-width="1.3"/>'),
+  // city: the same pin as the neighbourhood, inside a wide circle
+  SV('<circle cx="12" cy="12" r="9.6"/><path d="M12 18.3s-4.6-4.3-4.6-8a4.6 4.6 0 0 1 9.2 0c0 3.7-4.6 8-4.6 8z"/><circle cx="12" cy="10.3" r="1.5"/>'),
   SV('<path d="M4.4 17.6a7.6 2.6 0 0 0 15.2 0M4.4 17.6a7.6 2.6 0 0 1 4.4-2.36M19.6 17.6a7.6 2.6 0 0 0-4.4-2.36"/><path d="M12 17.6s-4.6-4.3-4.6-8a4.6 4.6 0 0 1 9.2 0c0 3.7-4.6 8-4.6 8z"/><circle cx="12" cy="9.6" r="1.5"/>'),
   SV('<circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>'),
 ];
