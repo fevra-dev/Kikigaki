@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 U='http://localhost:8765/index.html'
 async def main():
     async with async_playwright() as pw:
-        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required'])
+        b=await pw.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required'])
         c=await b.new_context(viewport={'width':390,'height':780},device_scale_factor=2,permissions=['microphone'],accept_downloads=True,locale='ja-JP')
         pg=await c.new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:m.type=='error' and errs.append(m.text))
