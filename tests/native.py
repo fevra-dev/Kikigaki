@@ -45,7 +45,9 @@ async def main():
         ok(not m.get('inbox'), 'inbox emptied after filing')
         side = json.loads(await pg.evaluate("(k=>decodeURIComponent(escape(atob(JSON.parse(localStorage.__mock).fs[k]))))", [k for k in m['fs'] if k.endswith('.json')][0]))
         ok(all(len(side.get(f, [])) == len(side['db']) for f in ('lk', 'sf', 'at', 'bc')) and len(side['db']) == 20, f"sidecar carries the four measurements: lk={side['lk'][:3]} sf={side['sf'][:3]} at={side['at'][:3]} bc={side['bc'][:3]}")
+        ok(side.get('src') == 'unprocessed', f"sidecar on disk keeps the mic input: {side.get('src')!r}")
         ok(await pg.evaluate("!!document.querySelector('#seal')") and await pg.evaluate("body.dataset.s") == 'ready', 'seal offered for the fresh take')
+        ok(await pg.evaluate("takes[takes.length-1].src") == 'unprocessed', 'the native take keeps which mic input recorded it')
         ok(await pg.evaluate("takes[0].tz") == 540 and await pg.evaluate("Math.round(takes[0].dur)") == 2, 'tz and duration come from the native take')
 
         # Tile take while the app was closed: filed on next open, no seal (place would be wrong now)

@@ -19,7 +19,7 @@ const ROOT = 'Kikigaki';
 const toB64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
 const fromB64 = async (b64, type) => new Blob([await (await fetch('data:application/octet-stream;base64,' + b64)).blob()], { type });
 const extOf = type => KA.EXT[type] || 'bin';
-const sidecar = t => JSON.stringify({ app: 'kikigaki', v: 1, id: t.id, tz: t.tz, dur: t.dur, type: t.type, audio: t.file, place: t.place || null, db: t.db, ...(t.lk ? { lk: t.lk, sf: t.sf, at: t.at, bc: t.bc } : {}) });
+const sidecar = t => JSON.stringify({ app: 'kikigaki', v: 1, id: t.id, tz: t.tz, dur: t.dur, type: t.type, audio: t.file, place: t.place || null, db: t.db, ...(t.src ? { src: t.src } : {}), ...(t.lk ? { lk: t.lk, sf: t.sf, at: t.at, bc: t.bc } : {}) });
 const strip = t => { const { audio, ...m } = t; return m; };
 const z = n => String(n).padStart(2, '0');
 // Named by the wall-clock time where it was recorded: 2026-11-07_080000_15s
@@ -52,7 +52,7 @@ function files(kind, ops, name) {
         try {
           const m = JSON.parse(texts[n]);
           if (m.app !== 'kikigaki' || !have.has(m.audio)) continue;
-          out.push({ id: m.id, tz: m.tz, dur: m.dur, db: m.db, place: m.place || null, type: m.type, file: m.audio, base: n.slice(0, -5), ...(m.lk ? { lk: m.lk, sf: m.sf, at: m.at, bc: m.bc } : {}) });
+          out.push({ id: m.id, tz: m.tz, dur: m.dur, db: m.db, place: m.place || null, type: m.type, file: m.audio, base: n.slice(0, -5), ...(typeof m.src === 'string' ? { src: m.src.slice(0, 32) } : {}), ...(m.lk ? { lk: m.lk, sf: m.sf, at: m.at, bc: m.bc } : {}) });
         } catch {}
       }
       return out;
