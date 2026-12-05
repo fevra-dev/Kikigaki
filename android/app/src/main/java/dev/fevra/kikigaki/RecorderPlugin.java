@@ -92,6 +92,13 @@ public class RecorderPlugin extends Plugin {
         }
     }
 
+    /** Ends the current take early; it is kept like any other. */
+    @PluginMethod
+    public void stop(PluginCall call) {
+        if (RecorderService.running) RecorderService.stopAsked = true;
+        call.resolve();
+    }
+
     /** Complete takes waiting to be encoded and filed. */
     @PluginMethod
     public void inbox(PluginCall call) {

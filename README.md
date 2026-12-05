@@ -29,7 +29,7 @@ Docs: [FORMAT.md](FORMAT.md) (how takes are stored, readable without the app) ·
 | 標準 Standard | Ogg Opus 96 kbps, 48 kHz mono | Falls back to FLAC 16-bit where WebCodecs Opus or Ogg playback is missing (some iOS versions) |
 | 原音 Lossless | FLAC 24-bit, 48 kHz mono | Own encoder (`www/audio.js`), bit-exact, verified with ffmpeg |
 
-Export (Settings → 書き出し): one ZIP with `kikigaki.json` + audio as is, Opus, FLAC 24 or WAV 24. Places are removed unless Locations → Keep is chosen; entries carry no timestamps, extra fields or comments, and audio carries no tags (checked by `tests/export_metadata.py` with zipfile + ffprobe).
+Export (Settings → 書き出し): one ZIP with `kikigaki.json` + audio as is, Opus, FLAC 24 or WAV 24. Places are removed unless Locations → Keep is chosen; entries are dated when they were recorded (never when exported) and carry no extra fields or comments, and audio carries no tags (checked by `tests/export_metadata.py` with zipfile + ffprobe).
 Import accepts the same ZIP and skips takes already present.
 
 ## Where takes live

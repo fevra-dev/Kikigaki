@@ -28,7 +28,7 @@
   const Haptics = { async impact() { window.__haptic = (window.__haptic || 0) + 1; } };
   const KeepAwake = { async keepAwake() {}, async allowSleep() {} };
   // Native recorder: makes a short synthetic take (≤2 s, to fit localStorage) in the inbox, then emits "done".
-  const listeners = {};
+  const listeners = {}, pending = {};
   const pcmB64 = secs => { const n = 48000 * secs, f = new Float32Array(n); for (let i = 0; i < n; i++) f[i] = .3 * Math.sin(i * .0576) * (i % 24000 < 12000 ? 1 : .05);
     const u = new Uint8Array(f.buffer); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
   window.__seedInbox = (id, secs = 1) => { const s = load(); s.inbox = s.inbox || {}; s.inbox[id] = { meta: { id, tz: 540, sr: 48000, frames: 48000 * secs, source: 'unprocessed' }, data: pcmB64(secs) }; save(s); };
@@ -37,9 +37,12 @@
     async status() { return { recording: false, id: 0 }; },
     async start({ seconds }) {
       if (window.__denyMic) throw new Error('microphone permission denied');
-      const id = Date.now(); window.__recSecs = seconds;
-      setTimeout(() => { window.__seedInbox(id, Math.min(seconds, 2)); (listeners.done || []).forEach(f => f({ id })); }, window.__recMs || 400);
+      const id = Date.now(), t0 = performance.now(); window.__recSecs = seconds; window.__recStops = 0;
+      const finish = secs => { clearTimeout(pending.t); pending.finish = null; window.__seedInbox(id, secs); (listeners.done || []).forEach(f => f({ id })); };
+      pending.finish = () => finish(Math.max(.5, Math.min(seconds, 2, (performance.now() - t0) / 1000)));   // stopped early: as long as it ran
+      pending.t = setTimeout(() => finish(Math.min(seconds, 2)), window.__recMs || 400);
     },
+    async stop() { window.__recStops++; pending.finish?.(); },
     async inbox() { return { takes: Object.values(load().inbox || {}).map(x => x.meta) }; },
     async read({ id }) { const x = (load().inbox || {})[id]; if (!x) throw new Error('missing'); return { data: x.data }; },
     async drop({ id }) { const s = load(); if (s.inbox) delete s.inbox[id]; save(s); },

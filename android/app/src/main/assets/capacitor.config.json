@@ -6,8 +6,7 @@
 	"android": {
 		"allowMixedContent": false,
 		"captureInput": false,
-		"webContentsDebuggingEnabled": false,
-		"backgroundColor": "#e6e5dd"
+		"webContentsDebuggingEnabled": false
 	},
 	"ios": {
 		"contentInset": "never",

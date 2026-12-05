@@ -23,7 +23,12 @@ async def main():
     for path, places in [(a, 'out'), (w, 'in')]:
         z = zipfile.ZipFile(path)
         infos = z.infolist()
-        ok(all(i.date_time == (1980, 1, 1, 0, 0, 0) for i in infos), f'{os.path.basename(path)}: no export timestamps in entries')
+        # each sound is dated when it was recorded (wall clock where recorded, as in its name); the index with the newest
+        # recording. Nothing carries the moment of export. (Was 1980-01-01 for every entry, which phones showed as the date.)
+        dates = {i.filename: i.date_time for i in infos}
+        want = {n: ((2026, 11, 7, 8, 0, 0) if '080000' in n else (2026, 11, 7, 12, 0, 0)) for n in dates if n.startswith('audio/')}
+        want['kikigaki.json'] = (2026, 11, 7, 12, 0, 0)
+        ok(dates == want and len(want) == 3, f'{os.path.basename(path)}: entries dated when recorded {dates}')
         ok(all(not i.extra for i in infos) and not z.comment, f'{os.path.basename(path)}: no extra fields, no archive comment')
         ok(all(not i.filename.startswith('/') and '..' not in i.filename for i in infos), f'{os.path.basename(path)}: relative paths only')
         meta = json.loads(z.read('kikigaki.json'))

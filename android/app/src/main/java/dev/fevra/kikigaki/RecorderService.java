@@ -44,12 +44,15 @@ public class RecorderService extends Service {
     public interface Listener { void onState(boolean recording, long id); void onDone(long id); }
 
     public static final String EXTRA_SECONDS = "seconds";
+    public static final String ACTION_STOP = "dev.fevra.kikigaki.STOP";
     static final int SR = 48000;
     private static final String CHANNEL = "recording";
     private static final int NOTE = 7;
 
     static volatile boolean running = false;
     static volatile long currentId = 0;
+    /** Set by a touch on the dot or the notification's Stop: the take ends early and is kept. */
+    static volatile boolean stopAsked = false;
     static volatile Listener listener;
 
     private Thread worker;
@@ -63,8 +66,13 @@ public class RecorderService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            stopAsked = true;
+            if (!running) stopSelf(startId);      // nothing to stop; startId so a take starting meanwhile is not cut
+            return START_NOT_STICKY;
+        }
         int seconds = intent == null ? 15 : intent.getIntExtra(EXTRA_SECONDS, 15);
-        if (seconds != 10 && seconds != 15 && seconds != 30) seconds = 15;
+        if (seconds != 15 && seconds != 30) seconds = 15;     // also maps a 10 saved by an older version
         try {
             ServiceCompat.startForeground(this, NOTE, notification(),
                     Build.VERSION.SDK_INT >= 30 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE : 0);
@@ -73,6 +81,7 @@ public class RecorderService extends Service {
             return START_NOT_STICKY;
         }
         if (running) return START_NOT_STICKY;        // one take at a time
+        stopAsked = false;
         running = true;
         final int secs = seconds;
         worker = new Thread(() -> record(secs), "kikigaki-take");
@@ -111,7 +120,7 @@ public class RecorderService extends Service {
             ByteBuffer bb = ByteBuffer.allocate(4800 * 4).order(ByteOrder.LITTLE_ENDIAN);
             try (FileOutputStream out = new FileOutputStream(part)) {
                 ar.startRecording();
-                while (frames < target) {
+                while (frames < target && !stopAsked) {   // reads are 100 ms, so a stop lands within one block
                     int want = (int) Math.min(f.length, target - frames), n;
                     if (isFloat) n = ar.read(f, 0, want, AudioRecord.READ_BLOCKING);
                     else { n = ar.read(s, 0, want); for (int i = 0; i < Math.max(n, 0); i++) f[i] = s[i] / 32768f; }
@@ -202,6 +211,9 @@ public class RecorderService extends Service {
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setSilent(true)
+                .addAction(0, getString(R.string.stop), PendingIntent.getService(this, 1,
+                        new Intent(this, RecorderService.class).setAction(ACTION_STOP),
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
                 .build();

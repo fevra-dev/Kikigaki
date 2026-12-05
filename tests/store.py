@@ -16,11 +16,11 @@ async def main():
         mock = lambda: pg.evaluate("JSON.parse(localStorage.__mock||'{}')")
         await pg.goto(U); await pg.wait_for_timeout(500)
 
-        # Layout: middle option on the dot's axis, nothing moves when the language changes
+        # Layout: 十五 and 三十 stand symmetrically either side of the dot's axis, nothing moves when the language changes
         def centre(sel): return pg.evaluate(f"(()=>{{const r=document.querySelector('{sel}').getBoundingClientRect();return r.left+r.width/2}})()")
         geo = lambda: pg.evaluate("['#dot','#pick'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top*10)/10)")
-        mid, dot = await centre('#pick button[data-u="15"]'), await centre('#dot')
-        ok(abs(mid - dot) < 0.5, f'十五 centred on the dot (offset {mid - dot:.2f}px)')
+        a, z, dot = await centre('#pick button[data-u="15"]'), await centre('#pick button[data-u="30"]'), await centre('#dot')
+        ok(abs((a + z) / 2 - dot) < 0.5 and z - a > 40, f'dot midway between 十五 and 三十 (offset {(a + z) / 2 - dot:.2f}px, gap {z - a:.0f}px)')
         ja = await geo()
         await pg.click('#cfg'); await pg.click('[data-k="lang"] [data-v="en"]'); await pg.click('#close'); await pg.wait_for_timeout(200)
         en = await geo()
@@ -28,12 +28,12 @@ async def main():
         await pg.click('#cfg'); await pg.click('[data-k="lang"] [data-v="ja"]'); await pg.click('#close')
 
         # A) Android, before a folder is chosen: ordinary files in private app storage
-        await pg.click('#pick button[data-u="10"]'); await pg.click('#dot'); await pg.wait_for_timeout(11500)
+        await pg.click('#pick button[data-u="15"]'); await pg.click('#dot'); await pg.wait_for_timeout(16500)
         fs = (await mock())['fs']
         names = sorted(k.split('/')[-1] for k in fs)
         ok(len(names) == 2 and names[0].endswith('.json') and names[1].endswith('.opus'), f'take written as audio + sidecar in app files: {names}')
         side = json.loads(await pg.evaluate("(k=>decodeURIComponent(escape(atob(JSON.parse(localStorage.__mock).fs[k]))))", [k for k in fs if k.endswith('.json')][0]))
-        ok(side['app'] == 'kikigaki' and side['tz'] == 540 and side['audio'] == names[1] and abs(len(side['db']) - 100) <= 1, f"sidecar ok: tz={side['tz']} audio={side['audio']}")
+        ok(side['app'] == 'kikigaki' and side['tz'] == 540 and side['audio'] == names[1] and abs(len(side['db']) - 150) <= 1, f"sidecar ok: tz={side['tz']} audio={side['audio']}")
         await pg.reload(); await pg.wait_for_timeout(700)
         ok(await pg.evaluate("takes.length") == 1, 'take survives reload from files')
         await pg.click('.sk[data-id]'); await pg.wait_for_timeout(700)

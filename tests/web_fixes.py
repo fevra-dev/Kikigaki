@@ -1,16 +1,16 @@
-import asyncio
+import asyncio, os
 from playwright.async_api import async_playwright
 U='http://localhost:8765/index.html'
 async def main():
     async with async_playwright() as pw:
-        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
+        b=await pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'),args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
         errs=[]
         # 1 + 5: vibration only after the mic is closed; fades at both edges
         c=await b.new_context(permissions=['microphone'],timezone_id='Asia/Tokyo',locale='ja-JP',viewport={'width':390,'height':780})
         pg=await c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.add_init_script("navigator.vibrate=()=>{window._vib=(typeof rec==='undefined'||rec===null);return true}")
         await pg.goto(U); await pg.wait_for_timeout(400)
-        await pg.click('#pick button[data-u="10"]'); await pg.click('#dot'); await pg.wait_for_timeout(11500)
+        await pg.click('#pick button[data-u="15"]'); await pg.click('#dot'); await pg.wait_for_timeout(16500)
         print('1 vibrate fired after mic closed:', await pg.evaluate("window._vib"))
         print('5 edge samples (should be ~0):', await pg.evaluate("""async()=>{const t=takes[takes.length-1];const ctx=new AudioContext({sampleRate:48000});const b=await ctx.decodeAudioData(await t.audio.arrayBuffer());const d=b.getChannelData(0);return {first:+Math.abs(d[0]).toFixed(4),last:+Math.abs(d[d.length-1]).toFixed(4),tz:t.tz}}"""))
         # 4: hidden erase button asks twice

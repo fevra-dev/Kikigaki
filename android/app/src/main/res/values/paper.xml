@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The paper behind the page before it paints: washi by day, night in dark mode (www/app.js PAPER). -->
+    <color name="paper">#E6E5DD</color>
+</resources>

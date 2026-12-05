@@ -12,7 +12,7 @@ if command -v ffmpeg >/dev/null; then                    # sample files for the 
   ffmpeg -v error -y -f lavfi -i "sine=f=880:d=5" -c:a libmp3lame -b:a 128k chirp.mp3
   ffmpeg -v error -y -f lavfi -i "anoisesrc=d=10:c=pink:a=0.2" -ar 44100 -ac 2 rain.wav
   echo "not audio" > notes.txt
-  touch -d "2026-11-01 07:30" recorder.m4a; touch -d "2026-11-04 18:00" chirp.mp3
+  touch -t 202611010730 recorder.m4a; touch -t 202611041800 chirp.mp3
   cd - >/dev/null; IMPORT=import_audio
 fi
-for t in encoders web_fixes web_flow store native export_metadata $IMPORT ${IMPORT:+ink_playhead}; do echo "== $t"; python3 tests/$t.py; done
+for t in encoders web_fixes web_flow store native export_metadata place_touch tap_stop seal_settle previews $IMPORT ${IMPORT:+ink_playhead}; do echo "== $t"; python3 tests/$t.py; done
