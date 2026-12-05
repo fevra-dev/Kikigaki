@@ -5,4 +5,5 @@
     <string name="tile_label">聞き書き</string>
     <string name="recording">録音中</string>
     <string name="channel_recording">録音</string>
+    <string name="stop">止める</string>
 </resources>

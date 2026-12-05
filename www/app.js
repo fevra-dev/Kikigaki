@@ -67,7 +67,8 @@ const awake = async on => {
 };
 
 const REC = () => native('Recorder');                    // Android: native takes (raw input, survive screen lock, Quick Settings tile)
-const set = s => { body.dataset.s = s; cap(); };
+const set = s => { body.dataset.s = s; cap(); dotLabel(); };
+const dotLabel = () => $('#dot').setAttribute('aria-label', body.dataset.s === 'rec' ? T('止める', 'Stop') : T('録る', 'Record'));
 function cap() { $('#cap').textContent = note || (body.dataset.s === 'ready' && !takes.length ? T('触れて録る', 'Touch to record') : ''); }
 function hint(t, ms = 3200) { note = t; clearTimeout(noteT); cap(); if (ms) noteT = setTimeout(() => { note = ''; cap(); }, ms); }
 
@@ -312,7 +313,7 @@ async function startNative() {
   fresh = null; lvl = 0; fix = null; note = ''; set('wait'); render();
   try { await REC().start({ seconds: cfg.dur }); }
   catch (e) { set('ready'); return hint(/denied/i.test(String(e?.message)) ? T('マイクが使えません', 'Microphone unavailable') : T('録れませんでした', 'Could not record')); }
-  rec = { native: true, to: setTimeout(() => finishNative(-1), cfg.dur * 1000 + 6000) };   // in case the "done" signal is lost
+  rec = { native: true, t0: Date.now(), to: setTimeout(() => finishNative(-1), cfg.dur * 1000 + 6000) };   // in case the "done" signal is lost
   set('rec'); grow();
 }
 async function finishNative(id) {
@@ -340,7 +341,15 @@ async function drainNow(freshId) {
     } catch { hint(T('保存できませんでした', 'Could not save')); }
   }
 }
-$('#dot').onclick = start;
+// A touch on the dot while recording ends the take early; the chosen length stays the ceiling.
+function endEarly() {
+  if (!rec || rec.stopping || rec.halted || Date.now() - rec.t0 < 600) return;   // the second half of a double touch must not end the take it started
+  rec.halted = true;
+  const fl = page.querySelector('.pen .fill');
+  if (fl) { const h = getComputedStyle(fl).height; fl.style.transition = 'none'; fl.style.height = h; }   // the stroke stops where the sound stopped
+  if (rec.native) REC().stop().catch(() => {}); else stop();
+}
+$('#dot').onclick = () => body.dataset.s === 'rec' ? endEarly() : start();
 
 /* ---------- the seal: 印 → 市 city → 町 neighborhood → 所 exact → 印 none. Only the chosen precision is stored. ---------- */
 const pos = hi => new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: hi, timeout: 15000, maximumAge: 120000 }) : no());
@@ -565,7 +574,7 @@ function words() {
   document.documentElement.lang = cfg.lang;
   $$('[data-t]').forEach(x => { const [j, e] = x.dataset.t.split('|'); x.textContent = T(j, e); });
   $('#cfg').setAttribute('aria-label', T('設定', 'Settings')); $('#close').setAttribute('aria-label', T('閉じる', 'Close'));
-  $('#dot').setAttribute('aria-label', T('録る', 'Record'));
+  dotLabel();
   const k = numOf() === 'kanji', N = { 10: '十', 15: '十五', 30: '三十' };
   $$('#pick button').forEach(b => b.textContent = k ? N[b.dataset.u] : b.dataset.u + 's');
 }

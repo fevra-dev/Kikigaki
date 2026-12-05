@@ -15,4 +15,4 @@ if command -v ffmpeg >/dev/null; then                    # sample files for the 
   touch -t 202611010730 recorder.m4a; touch -t 202611041800 chirp.mp3
   cd - >/dev/null; IMPORT=import_audio
 fi
-for t in encoders web_fixes web_flow store native export_metadata place_touch $IMPORT ${IMPORT:+ink_playhead}; do echo "== $t"; python3 tests/$t.py; done
+for t in encoders web_fixes web_flow store native export_metadata place_touch tap_stop $IMPORT ${IMPORT:+ink_playhead}; do echo "== $t"; python3 tests/$t.py; done
