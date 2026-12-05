@@ -62,9 +62,8 @@ stop{stop-color:var(--ink)}
 
 footer{display:flex;flex-direction:column;align-items:center;padding:8px 0 18px}
 #cap{height:20px;line-height:20px;overflow:hidden;padding:0 24px;font-size:11px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
-/* three equal cells: the middle one sits exactly on the dot's axis, whatever the glyph widths */
-#pick{display:grid;grid-template-columns:repeat(3,4.6em);justify-items:center;margin:8px 0 16px;font-size:20px;line-height:34px;transition:opacity .6s}
-#pick button[data-u="15"]{grid-column:2}      /* the usual length stays on the dot's axis; 30 stands to one side */
+/* two equal cells: the dot sits exactly midway between 15 and 30, whatever the glyph widths */
+#pick{display:grid;grid-template-columns:repeat(2,4.6em);justify-items:center;margin:8px 0 16px;font-size:20px;line-height:34px;transition:opacity .6s}
 #pick button{transition:color .3s,border-color .3s;height:34px;padding:0 3px;color:var(--mute);border-bottom:1px solid transparent}
 #pick [aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
 #dot{position:relative;width:60px;height:60px;border-radius:52% 48% 50% 50%/50% 54% 46% 50%;box-shadow:inset 0 0 0 1.2px var(--shu);transition:opacity .6s}

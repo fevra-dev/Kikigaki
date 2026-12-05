@@ -1,4 +1,4 @@
-import asyncio,json
+import asyncio,json,os
 from playwright.async_api import async_playwright
 JS="""async()=>{
  const sr=48000,N=sr*3+777,p=new Float32Array(N);
@@ -16,7 +16,7 @@ JS="""async()=>{
  return out}"""
 async def main():
     async with async_playwright() as pw:
-        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome')
+        b=await pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
         pg=await b.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto('http://localhost:8765/index.html'); await pg.wait_for_timeout(300)
         r=await pg.evaluate(JS); print(json.dumps(r,indent=1)); print('errors',errs)

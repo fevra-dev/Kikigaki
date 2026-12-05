@@ -1,11 +1,11 @@
-import asyncio
+import asyncio, os
 from playwright.async_api import async_playwright
 U = 'http://localhost:8765/index.html'
 ok = lambda c, m: print(('PASS ' if c else 'FAIL ') + m)
 
 async def main():
     async with async_playwright() as pw:
-        b = await pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required'])
+        b = await pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--autoplay-policy=no-user-gesture-required'])
         c = await b.new_context(locale='en-US', viewport={'width': 390, 'height': 780})
         pg = await c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.add_init_script("localStorage.setItem('brush', 'ink')")
@@ -90,14 +90,14 @@ async def main():
         endg = await pg.evaluate("""new Promise(r => { stopPlay(); const el = document.querySelector('.sk[data-id]'); play(+el.dataset.id, el, .97);
           const seen = []; const f = () => { const p = playing; if (p?.v?.g) seen.push(+p.v.g.gain.value.toFixed(3)); if (!p || p.ended) return r(seen); requestAnimationFrame(f); }; setTimeout(f, 50); })""")
         ok(len(endg) > 3 and min(endg[-3:]) < .3, f'gain eases to silence at the very end {endg[-3:]}')
-        ok([await pg.text_content(f'#pick button[data-u="{u}"]') for u in (10, 15, 30)] == ['10s', '15s', '30s'], 'durations read 10s 15s 30s in English')
+        ok([await pg.text_content(f'#pick button[data-u="{u}"]') for u in (15, 30)] == ['15s', '30s'], 'durations read 15s 30s in English')
         # durations: follow the language unless chosen; kanji can be kept in English
         await pg.click('#cfg'); await pg.wait_for_timeout(300); await pg.evaluate("document.querySelector('.more').open = true")
         await pg.click('[data-k="num"] [data-v="kanji"]'); await pg.wait_for_timeout(100)
-        k = [await pg.text_content(f'#pick button[data-u="{u}"]') for u in (10, 15, 30)]
+        k = [await pg.text_content(f'#pick button[data-u="{u}"]') for u in (15, 30)]
         await pg.click('[data-k="lang"] [data-v="ja"]'); await pg.click('[data-k="num"] [data-v="arabic"]'); await pg.wait_for_timeout(100)
-        a = [await pg.text_content(f'#pick button[data-u="{u}"]') for u in (10, 15, 30)]
-        ok(k == ['十', '十五', '三十'] and a == ['10s', '15s', '30s'], f'duration numerals are a choice in either language {k} {a}')
+        a = [await pg.text_content(f'#pick button[data-u="{u}"]') for u in (15, 30)]
+        ok(k == ['十五', '三十'] and a == ['15s', '30s'], f'duration numerals are a choice in either language {k} {a}')
         await pg.click('[data-k="lang"] [data-v="en"]'); await pg.click('#close')
         # a tap just below the end of a stroke plays it
         b2 = await pg.evaluate("(() => { stopPlay(); const _e = document.querySelector('.sk[data-id]'); _e.scrollIntoView({ inline: 'center', block: 'nearest' }); const r = _e.getBoundingClientRect(); return [r.x + r.width / 2, r.bottom + 30]; })()")

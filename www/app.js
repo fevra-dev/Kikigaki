@@ -347,9 +347,9 @@ const pos = hi => new Promise((ok, no) => navigator.geolocation ? navigator.geol
 async function seal() {
   if (!fresh || sealing) return;                           // a second touch while locating must not skip a level
   const next = (lvl + 1) % 4;
-  if (next && (!fix || (next === 3 && !fix.hi))) {
+  if (next && !fix) {                                     // one precise fix on the first touch; every later level reuses it
     sealing = true; $('#seal')?.classList.add('busy'); hint('…', 0);
-    try { const p = await pos(next === 3); fix = { lat: p.coords.latitude, lon: p.coords.longitude, hi: next === 3 }; }
+    try { const p = await pos(true); fix = { lat: p.coords.latitude, lon: p.coords.longitude, hi: true }; }
     catch { return hint(T('場所が分かりません', 'Location unavailable')); }
     finally { sealing = false; $('#seal')?.classList.remove('busy'); }
   }

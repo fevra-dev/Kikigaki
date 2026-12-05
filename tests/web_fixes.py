@@ -1,9 +1,9 @@
-import asyncio
+import asyncio, os
 from playwright.async_api import async_playwright
 U='http://localhost:8765/index.html'
 async def main():
     async with async_playwright() as pw:
-        b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
+        b=await pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'),args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
         errs=[]
         # 1 + 5: vibration only after the mic is closed; fades at both edges
         c=await b.new_context(permissions=['microphone'],timezone_id='Asia/Tokyo',locale='ja-JP',viewport={'width':390,'height':780})

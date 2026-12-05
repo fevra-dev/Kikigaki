@@ -16,11 +16,11 @@ async def main():
         mock = lambda: pg.evaluate("JSON.parse(localStorage.__mock||'{}')")
         await pg.goto(U); await pg.wait_for_timeout(500)
 
-        # Layout: middle option on the dot's axis, nothing moves when the language changes
+        # Layout: 十五 and 三十 stand symmetrically either side of the dot's axis, nothing moves when the language changes
         def centre(sel): return pg.evaluate(f"(()=>{{const r=document.querySelector('{sel}').getBoundingClientRect();return r.left+r.width/2}})()")
         geo = lambda: pg.evaluate("['#dot','#pick'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top*10)/10)")
-        mid, dot = await centre('#pick button[data-u="15"]'), await centre('#dot')
-        ok(abs(mid - dot) < 0.5, f'十五 centred on the dot (offset {mid - dot:.2f}px)')
+        a, z, dot = await centre('#pick button[data-u="15"]'), await centre('#pick button[data-u="30"]'), await centre('#dot')
+        ok(abs((a + z) / 2 - dot) < 0.5 and z - a > 40, f'dot midway between 十五 and 三十 (offset {(a + z) / 2 - dot:.2f}px, gap {z - a:.0f}px)')
         ja = await geo()
         await pg.click('#cfg'); await pg.click('[data-k="lang"] [data-v="en"]'); await pg.click('#close'); await pg.wait_for_timeout(200)
         en = await geo()
