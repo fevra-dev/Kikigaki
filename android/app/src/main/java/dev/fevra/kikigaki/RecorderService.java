@@ -64,7 +64,7 @@ public class RecorderService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         int seconds = intent == null ? 15 : intent.getIntExtra(EXTRA_SECONDS, 15);
-        if (seconds != 10 && seconds != 15 && seconds != 30) seconds = 15;
+        if (seconds != 15 && seconds != 30) seconds = 15;     // also maps a 10 saved by an older version
         try {
             ServiceCompat.startForeground(this, NOTE, notification(),
                     Build.VERSION.SDK_INT >= 30 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE : 0);

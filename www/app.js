@@ -22,7 +22,7 @@ const cfg = {
   num: kv.get('num', ''),            // duration numerals: kanji · arabic · '' = follow the language
   ph: kv.get('ph', 'line'),         // playhead: line · dot · reveal
 };
-if (![10, 15, 30].includes(cfg.dur)) cfg.dur = 15;
+if (![15, 30].includes(cfg.dur)) cfg.dur = 15;              // 10 s was dropped in 1.1; a stored 10 becomes 15
 if (!['ink', 'hone', 'living', 'hihaku', 'ito', 'samon', 'ten', 'bamboo', 'smoke', 'lines'].includes(cfg.brush)) cfg.brush = 'ink';   // retired brushes fall back to ink
 const FLOOR = [-48, -58, -68], RANGE = 46;
 const SIZE = { thin: .72, mid: 1, bold: 1.35 }, SPACE = { close: 34, mid: 46, airy: 64 };

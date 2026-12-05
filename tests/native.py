@@ -32,7 +32,8 @@ async def main():
         # Duration reaches the native side (the tile uses it)
         await pg.click('#pick button[data-u="30"]'); await pg.wait_for_timeout(200)
         ok((await mock()).get('dur') == 30, 'duration choice synced to native (for the tile)')
-        await pg.click('#pick button[data-u="10"]')
+        await pg.click('#pick button[data-u="15"]')
+        ok(await pg.evaluate("document.querySelectorAll('#pick button').length") == 2, 'two lengths offered: 15 and 30')
 
         # In-app native take: rec state, then filed from the inbox, seal offered
         await pg.evaluate("window.__recMs=1500"); await pg.click('#dot'); await pg.wait_for_timeout(500)

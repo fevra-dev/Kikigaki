@@ -10,7 +10,7 @@ async def main():
         pg=await c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.add_init_script("navigator.vibrate=()=>{window._vib=(typeof rec==='undefined'||rec===null);return true}")
         await pg.goto(U); await pg.wait_for_timeout(400)
-        await pg.click('#pick button[data-u="10"]'); await pg.click('#dot'); await pg.wait_for_timeout(11500)
+        await pg.click('#pick button[data-u="15"]'); await pg.click('#dot'); await pg.wait_for_timeout(16500)
         print('1 vibrate fired after mic closed:', await pg.evaluate("window._vib"))
         print('5 edge samples (should be ~0):', await pg.evaluate("""async()=>{const t=takes[takes.length-1];const ctx=new AudioContext({sampleRate:48000});const b=await ctx.decodeAudioData(await t.audio.arrayBuffer());const d=b.getChannelData(0);return {first:+Math.abs(d[0]).toFixed(4),last:+Math.abs(d[d.length-1]).toFixed(4),tz:t.tz}}"""))
         # 4: hidden erase button asks twice
