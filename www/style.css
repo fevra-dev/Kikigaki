@@ -56,12 +56,17 @@ stop{stop-color:var(--ink)}
 
 #seal{position:relative;z-index:1;margin-top:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--shu);border-radius:2px;color:var(--shu);font-size:15px;line-height:1;animation:in 1.2s .6s ease both;transition:background .3s,color .3s}
 #seal.on{background:var(--shu);color:var(--paper)}
+#seal>span{display:block;line-height:1}
 #seal svg{width:20px;height:20px;display:block}
 #seal:active{transform:scale(.9)}
-#seal.busy{animation:br 1.2s ease infinite}       /* finding where you are can take seconds; the pin says it heard you */
+#seal.busy>span{animation:br 1.2s ease infinite}  /* finding where you are can take seconds; the pin says it heard you. On the glyph, never the button: that would restart its fade-in */
 
+#cap.map{overflow:visible}                        /* so the touch zone below can reach past the 20px line */
+#tomap{font-size:inherit;letter-spacing:inherit;color:inherit}
+#tomap span{margin-left:1.2em;color:var(--ink);border-bottom:1px solid var(--ink)}
+#tomap::before{content:'';position:absolute;inset:-12px 0 -8px}   /* the whole caption line is the fingertip zone */
 footer{display:flex;flex-direction:column;align-items:center;padding:8px 0 18px}
-#cap{height:20px;line-height:20px;overflow:hidden;padding:0 24px;font-size:11px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+#cap{position:relative;height:20px;line-height:20px;overflow:hidden;padding:0 24px;font-size:11px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 /* two equal cells: the dot sits exactly midway between 15 and 30, whatever the glyph widths */
 #pick{display:grid;grid-template-columns:repeat(2,4.6em);justify-items:center;margin:8px 0 16px;font-size:20px;line-height:34px;transition:opacity .6s}
 #pick button{transition:color .3s,border-color .3s;height:34px;padding:0 3px;color:var(--mute);border-bottom:1px solid transparent}

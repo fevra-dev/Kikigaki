@@ -156,8 +156,10 @@ audio/…
 
 `kikigaki.json` is `{ "app": "kikigaki", "version": 1, "takes": [ … ] }`, where each entry holds `id`, `tz`,
 `date` (ISO 8601 UTC, for people), `dur`, `db`, `place`, `file` (path inside the archive) and `type`.
-**Places are left out (`null`) unless the person chose to include them** for that export. Entries carry no
-timestamps (all dated 1980-01-01 00:00), no extra fields and no comment. Import accepts the same archive and skips
+**Places are left out (`null`) unless the person chose to include them** for that export. Each audio entry is
+dated when it was recorded, in the wall-clock time where it was recorded (the same time its name carries);
+`kikigaki.json` carries the newest recording's date. Nothing records when the export was made. No extra fields,
+no comment. Import accepts the same archive and skips
 takes whose `id` is already present.
 
 ## 9. Reading takes without the app

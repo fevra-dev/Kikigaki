@@ -26,6 +26,9 @@ if (![15, 30].includes(cfg.dur)) cfg.dur = 15;              // 10 s was dropped 
 if (!['ink', 'hone', 'living', 'hihaku', 'ito', 'samon', 'ten', 'bamboo', 'smoke', 'lines'].includes(cfg.brush)) cfg.brush = 'ink';   // retired brushes fall back to ink
 const FLOOR = [-48, -58, -68], RANGE = 46;
 const SIZE = { thin: .72, mid: 1, bold: 1.35 }, SPACE = { close: 34, mid: 46, airy: 64 };
+// A bolder brush gets a wider day: at a fixed 46 px, Bold Ink ran into the next day and Raked Sand wove into its
+// neighbour (design/probes/brush_sizes.py). Thin and Medium keep the spacing as chosen.
+const room = () => Math.max(1, SIZE[cfg.size]), colW = () => Math.round(SPACE[cfg.space] * room());
 // Paper and ink. "auto" follows the phone's light/dark setting.
 const PAPER = { washi: ['#e6e5dd', '#5c5b55', '#1b1c1d1f', '#bb2f1c'], white: ['#f7f6f2', '#5c5b55', '#1b1c1d1f', '#bb2f1c'], night: ['#141516', '#8d8b83', '#e3e1d81f', '#e5543c'] };
 const INK = { sumi: ['#1b1c1d', '#e3e1d8'], pale: ['#626467', '#a8a69e'], indigo: ['#203a66', '#b3c4e6'], warm: ['#6a4126', '#d8b994'] };
@@ -33,7 +36,7 @@ const darkQ = matchMedia('(prefers-color-scheme: dark)');
 function look() {
   const p = cfg.paper === 'auto' ? (darkQ.matches ? 'night' : 'washi') : cfg.paper, [paper, mute, line, shu] = PAPER[p], st = document.documentElement.style;
   st.setProperty('--paper', paper); st.setProperty('--mute', mute); st.setProperty('--line', line); st.setProperty('--shu', shu);
-  st.setProperty('--ink', INK[cfg.tone][p === 'night' ? 1 : 0]); st.setProperty('--colw', SPACE[cfg.space] + 'px');
+  st.setProperty('--ink', INK[cfg.tone][p === 'night' ? 1 : 0]); st.setProperty('--colw', colW() + 'px');
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', paper);
 }
 darkQ.addEventListener?.('change', () => { look(); render(); paint?.(); });
@@ -69,8 +72,19 @@ const awake = async on => {
 const REC = () => native('Recorder');                    // Android: native takes (raw input, survive screen lock, Quick Settings tile)
 const set = s => { body.dataset.s = s; cap(); dotLabel(); };
 const dotLabel = () => $('#dot').setAttribute('aria-label', body.dataset.s === 'rec' ? T('止める', 'Stop') : T('録る', 'Record'));
-function cap() { $('#cap').textContent = note || (body.dataset.s === 'ready' && !takes.length ? T('触れて録る', 'Touch to record') : ''); }
-function hint(t, ms = 3200) { note = t; clearTimeout(noteT); cap(); if (ms) noteT = setTimeout(() => { note = ''; cap(); }, ms); }
+/* When the caption shows a place, on Android it is itself the way to the map: touch the coordinates, the phone's own
+   map app opens there (geo:, Android picks the app). Kikigaki stays offline; only the stored precision leaves. */
+const MAP = Store.platform === 'android', ZM = [0, 11, 14, 17];
+let mapP = null;                                          // the place the caption is showing, if it can open the map
+const openMap = p => { const a = document.createElement('a'); a.href = `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}&z=${ZM[p.p]}`; a.click(); };
+function cap() {
+  const c = $('#cap'), t = note || (body.dataset.s === 'ready' && !takes.length ? T('触れて録る', 'Touch to record') : '');
+  c.classList.toggle('map', !!(mapP && note));
+  if (mapP && note) c.innerHTML = `<button id="tomap">${t}<span>${T('地図で開く', 'Open map')}</span></button>`;
+  else c.textContent = t;
+}
+function hint(t, ms = 3200, p = null) { note = t; mapP = MAP && t ? p : null; clearTimeout(noteT); cap(); if (ms) noteT = setTimeout(() => { note = ''; mapP = null; cap(); }, ms); }
+$('#cap').addEventListener('click', e => { if (e.target.closest('#tomap') && mapP) openMap(mapP); });
 
 /* ---------- the stroke: loud → nijimi (wet, bled), quiet → kasure (dry-brush). Length = seconds. ---------- */
 let uid = 0;
@@ -171,12 +185,15 @@ const GI = [
   SV('<circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>'),
 ];
 const glyph = l => cfg.lang === 'en' ? GI[l] : GL[l];
-const sealHTML = () => `<button id="seal" class="${lvl ? 'on' : ''}${sealing ? ' busy' : ''}" aria-label="${T('この場所の印を押す', 'Stamp this place')}">${glyph(lvl)}</button>`;
+// The glyph sits in its own span: the locating pulse runs there, so it never restarts the pin's fade-in (it used to,
+// and the first stamp then faded in from nothing over 1.8 s).
+const sealHTML = () => `<button id="seal" class="${lvl ? 'on' : ''}${sealing ? ' busy' : ''}" aria-label="${T('この場所の印を押す', 'Stamp this place')}"><span>${glyph(lvl)}</span></button>`;
+const markHTML = t => `<button class="mk" data-place="${t.id}" aria-label="${T('場所', 'Place')}: ${coord(t.place)}"></button>`;
 const echoHTML = () => echoes.map((t, i) => `<div class="g" style="left:${[16, 84, 32][i]}%"><div class="gs" data-id="${t.id}" role="button" aria-label="${T('山彦', 'Echo')}: ${spoken(t)}" style="height:${(t.dur * S * .5).toFixed(1)}px">${stroke(t, S * .5, true)}</div><small>${label(when(t), 1)}</small></div>`).join('');
 // Empty days are paper, not gaps (余白): each one keeps a full column of blank washi, up to a week.
 // A longer absence is held to a week's width, so it reads as time passing without becoming a long scroll.
 const YW = 14;                                             // a day's width in the year view
-const gapHTML = r => r ? `<div class="col gap" style="width:${Math.min(r, 7) * SPACE[cfg.space]}px" aria-hidden="true"></div>` : '';
+const gapHTML = r => r ? `<div class="col gap" style="width:${Math.min(r, 7) * colW()}px" aria-hidden="true"></div>` : '';
 
 function render() {
   stopPlay();
@@ -201,7 +218,7 @@ function render() {
     if (!es) { if (+d !== +end) run++; continue; }          // an empty day is ma, never a miss
     h += gapHTML(run); run = 0;
     es.forEach((t, j) => {
-      h += `<div class="col${t === fresh ? ' fresh' : ''}${j ? ' same' : ''}"${j ? ` style="margin-right:-${Math.min(22, 10 + Math.max(0, es.length - 4) * 2)}px"` : ''}>${j ? '<i></i>' : lab(d)}<div class="sk" data-id="${t.id}" role="button" tabindex="0" aria-label="${spoken(t)}" style="height:${(t.dur * S).toFixed(1)}px">${stroke(t, S)}</div><button class="sr" data-erase="${t.id}">${T('この録音を消す', 'Erase this recording')}</button>${t === fresh ? sealHTML() : t.place ? `<button class="mk" data-place="${t.id}" aria-label="${T('場所', 'Place')}: ${coord(t.place)}"></button>` : ''}</div>`;
+      h += `<div class="col${t === fresh ? ' fresh' : ''}${j ? ' same' : ''}"${j ? ` style="margin-right:-${Math.round(Math.min(22, 10 + Math.max(0, es.length - 4) * 2) * room())}px"` : ''}>${j ? '<i></i>' : lab(d)}<div class="sk" data-id="${t.id}" role="button" tabindex="0" aria-label="${spoken(t)}" style="height:${(t.dur * S).toFixed(1)}px">${stroke(t, S)}</div><button class="sr" data-erase="${t.id}">${T('この録音を消す', 'Erase this recording')}</button>${t === fresh ? sealHTML() : t.place ? markHTML(t) : ''}</div>`;
     });
   }
   h += gapHTML(run);
@@ -366,23 +383,26 @@ async function seal() {
   fresh.place = lvl ? { lat: +fix.lat.toFixed(PL[lvl].d), lon: +fix.lon.toFixed(PL[lvl].d), p: lvl } : null;
   try { await store.meta(fresh); } catch {}
   buzz(12);
-  const b = $('#seal'); if (b) { b.innerHTML = glyph(lvl); b.classList.toggle('on', !!lvl); }
-  hint(lvl ? coord(fresh.place) : '', 0);
+  const b = $('#seal'); if (b) { b.firstElementChild.innerHTML = glyph(lvl); b.classList.toggle('on', !!lvl); }
+  hint(lvl ? coord(fresh.place) : '', 0, fresh.place);
 }
-/* A stamped mark: touch shows where, touch again hands the place to the phone's own map app (geo:, Android picks it).
-   Kikigaki itself stays offline; the map app is the user's choice. Only the stored precision leaves. */
-const MAP = Store.platform === 'android', ZM = [0, 11, 14, 17];
+// Touching the paper puts the pin away: unstamped, it goes; stamped, it settles into the small red mark.
+// Nothing is lost: a take without a stamp simply has no place, as if the pin had been ignored.
+function settle() {
+  if (!fresh || sealing) return;
+  const t = fresh, s = $('#seal'); fresh = null;
+  if (s) { if (t.place) s.outerHTML = markHTML(t); else s.remove(); }
+  page.querySelector('.col.fresh')?.classList.remove('fresh');
+  hint('', 0);
+}
+/* A stamped mark: a touch shows where in the caption. On Android the caption then reads "Open map" and takes the touch;
+   a second touch on the mark does the same, for whoever reaches for it there. */
 let shown = null;
 function showPlace(id) {
   const t = takes.find(x => x.id === id); if (!t?.place) return;
-  const p = t.place;
-  if (MAP && shown?.id === id && Date.now() - shown.t < 5000) {
-    shown = null; hint(coord(p));
-    const a = document.createElement('a'); a.href = `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}&z=${ZM[p.p]}`; a.click();
-    return;
-  }
+  if (MAP && shown?.id === id && Date.now() - shown.t < 5000) { shown = null; return openMap(t.place); }
   shown = { id, t: Date.now() };
-  hint(coord(p) + (MAP ? T('　もう一度で地図', '  ·  again for map') : ''), 5000);
+  hint(coord(t.place), 5000, t.place);
 }
 
 /* ---------- yamabiko: never asks for location; listens only if already allowed ---------- */
@@ -556,11 +576,14 @@ page.addEventListener('keydown', e => {
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); el.nextElementSibling?.click(); }
 });
 page.addEventListener('contextmenu', e => e.preventDefault());
-let armed = null;
+let armed = null, downOn = null;
+page.addEventListener('pointerdown', e => downOn = e.target, { capture: true });
+const blank = el => !el?.closest?.('#seal,[data-id],[data-place],[data-erase],.col > i');
 page.addEventListener('click', e => {
   if (zoom === 'year') { const s = e.target.closest('.sk[data-id]'); if (s) return setZoom('day', s.dataset.id); if (e.target.closest('i')?.textContent) return setZoom('day'); return; }
   if (e.target.closest('.col:not(.pen) > i')?.textContent) return setZoom('year');
   if (e.target.closest('#seal')) return seal();
+  if (blank(e.target) && blank(downOn) && body.dataset.s === 'ready') return settle();   // a drag that began on a stroke is not a touch on the paper
   const mk = e.target.closest('[data-place]'); if (mk) return showPlace(+mk.dataset.place);
   const x = e.target.closest('[data-erase]'); if (!x || body.dataset.s !== 'ready') return;
   const id = +x.dataset.erase;
@@ -621,7 +644,15 @@ function closeSheet(fromPop) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
   sheet.classList.add('out'); setTimeout(done, 300);
 }
-addEventListener('popstate', () => closeSheet(true));        // Android back closes the sheet
+addEventListener('popstate', () => closeSheet(true));        // a browser's back closes the sheet
+// Android back (MainActivity asks here first): close what is open, nearest first. false = nothing to close, the app goes back.
+window.__back = () => {
+  if (!sheet.hidden) { closeSheet(); return true; }
+  if (body.dataset.s !== 'ready') return false;               // mid-take: a native take carries on in the background
+  if (fresh && $('#seal')) { settle(); return true; }
+  if (zoom === 'year') { setZoom('day'); return true; }
+  return false;
+};
 $('#cfg').onclick = openSheet;
 $('#close').onclick = () => closeSheet();
 sheet.addEventListener('click', e => {
@@ -629,7 +660,7 @@ sheet.addEventListener('click', e => {
   const k = b.closest('.chips').dataset.k, v = k === 'sens' ? +b.dataset.v : b.dataset.v;
   cfg[k] = v; kv.set(k, v);
   if (k === 'lang' || k === 'num') words();
-  if (['paper', 'tone', 'space'].includes(k)) look();
+  if (['paper', 'tone', 'space', 'size'].includes(k)) look();
   if (['lang', 'sens', 'brush', 'size', 'space', 'paper', 'tone'].includes(k)) render();
   paint();
 });
@@ -646,10 +677,11 @@ async function exportAll() {
       let blob = await store.audio(t);
       if (cfg.fmt !== 'orig' && KA.EXT[t.type] !== cfg.fmt) { const { pcm, sr } = await KA.decode(blob); blob = await KA.FORMATS[cfg.fmt].enc(pcm, sr); }
       const name = `audio/${t.base}.${KA.EXT[blob.type] || 'bin'}`;   // same names as in the folder (FORMAT.md)
-      files.push({ name, data: new Uint8Array(await blob.arrayBuffer()) });
+      files.push({ name, data: new Uint8Array(await blob.arrayBuffer()), when: when(t) });   // dated when it was recorded
       index.push({ id: t.id, tz: tzOf(t), date: new Date(t.id).toISOString(), dur: t.dur, db: t.db, place: cfg.places === 'in' ? t.place : null, file: name, type: blob.type, ...(t.src ? { src: t.src } : {}), ...(t.lk ? { lk: t.lk, sf: t.sf, at: t.at, bc: t.bc } : {}) });
     }
-    files.unshift({ name: 'kikigaki.json', data: new TextEncoder().encode(JSON.stringify({ app: 'kikigaki', version: 1, takes: index }, null, 1)) });
+    // the index is dated with the newest recording, never the moment of export
+    files.unshift({ name: 'kikigaki.json', data: new TextEncoder().encode(JSON.stringify({ app: 'kikigaki', version: 1, takes: index }, null, 1)), when: files.reduce((a, f) => f.when > a ? f.when : a, files[0].when) });
     await save(KA.zip(files), `kikigaki-${stamp(new Date()).slice(0, 10)}.zip`);
     hint(T('書き出しました', 'Exported'));
   } catch (e) { hint(T('書き出せませんでした', 'Export failed')); console.error(e); }

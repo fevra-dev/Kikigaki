@@ -223,12 +223,16 @@ const TYPE = { flac: 'audio/flac', wav: 'audio/wav', opus: OPUS_TYPE, mp3: 'audi
 
 /* ---------- archive: plain ZIP (stored, no compression; audio is already compressed) ---------- */
 function zip(files) {
-  // Every entry is dated 1980-01-01 00:00 (the ZIP epoch): the archive does not record when it was made.
-  // No extra fields, no comment, relative paths only.
-  const enc = new TextEncoder(), parts = [], cen = [], time = 0, date = (1 << 5) | 1;
+  // Each entry is dated when its sound was recorded (f.when: a Date holding the wall-clock time where it was recorded,
+  // the same time its name carries). Nothing records when the archive was made; an entry without f.when gets the
+  // ZIP epoch, 1980-01-01. No extra fields, no comment, relative paths only.
+  const enc = new TextEncoder(), parts = [], cen = [];
+  const dos = d => d && d.getFullYear() >= 1980 && d.getFullYear() <= 2107
+    ? [(d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()]
+    : [0, (1 << 5) | 1];
   let off = 0;
   for (const f of files) {
-    const name = enc.encode(f.name), crc = crc32(f.data), n = f.data.length;
+    const name = enc.encode(f.name), crc = crc32(f.data), n = f.data.length, [time, date] = dos(f.when);
     const L = new DataView(new ArrayBuffer(30));
     L.setUint32(0, 0x04034b50, true); L.setUint16(4, 20, true); L.setUint16(6, 0x800, true);
     L.setUint16(10, time, true); L.setUint16(12, date, true); L.setUint32(14, crc, true);
