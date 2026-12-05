@@ -630,9 +630,18 @@ async function paint() {
   $('#use').textContent = `${takes.length} ${T('録音', takes.length === 1 ? 'recording' : 'recordings')}` + (est?.usage ? ` · ${(est.usage / 1048576).toFixed(1)} MB` : '');
 }
 // Each brush tile shows the most recent take (or a short sample) in that brush, at the current size and sensitivity.
-const SAMPLE = (() => { const db = []; for (let i = 0; i < 100; i++) db.push(Math.round(-50 + 34 * Math.exp(-(((i % 40) - 12) ** 2) / 30) + (i % 7) - 3)); return { id: 1, tz: 0, dur: 10, db }; })();
+// Always at one scale: the take is fitted to 15 s, so the tile width answers only to Thin / Medium / Bold. (It used to
+// scale with the take's length: after a 5 s take the same Bold drew six times as wide as after a 30 s one.)
+const SAMPLE = (() => { const db = []; for (let i = 0; i < 150; i++) db.push(Math.round(-50 + 34 * Math.exp(-(((i % 40) - 12) ** 2) / 30) + (i % 7) - 3)); return { id: 1, tz: 0, dur: 15, db }; })();
+const PV = 15;
+const fitted = t => {                                       // the take's loudness stretched or squeezed to PV seconds at 10/s
+  const db = t.db || [], n = db.length, m = PV * 10;
+  if (n < 2) return { ...t, dur: PV };
+  const out = Array.from({ length: m }, (_, i) => { const x = i * (n - 1) / (m - 1), j = Math.floor(x), f = x - j; return db[j] + ((db[j + 1] ?? db[j]) - db[j]) * f; });
+  return { id: t.id + 1, tz: t.tz, dur: PV, db: out };      // a different id: never shares a cached drawing with the page
+};
 function previews() {
-  const t = takes[takes.length - 1] || SAMPLE, S = 68 / t.dur, keep = cfg.brush;
+  const t = fitted(takes[takes.length - 1] || SAMPLE), S = 68 / PV, keep = cfg.brush;
   $$('.brushes button').forEach(b => { cfg.brush = b.dataset.v; b.querySelector('.pv').innerHTML = stroke(t, S, true); });
   cfg.brush = keep;
 }

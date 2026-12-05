@@ -3,7 +3,7 @@
 @media (prefers-color-scheme:dark){:root{--paper:#141516;--ink:#e3e1d8;--mute:#8d8b83;--line:#e3e1d81f;--shu:#e5543c}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
-body{height:100dvh}
+body{height:100dvh;animation:in .5s ease}   /* the first paint fades in over the window's paper (Android: paper.xml, day and night) */
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:var(--paper);color:var(--ink);font:15px/1.7 "Kikigaki Serif","Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.06em;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:1px solid var(--shu);outline-offset:4px}
