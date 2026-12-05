@@ -598,7 +598,7 @@ function words() {
   $$('[data-t]').forEach(x => { const [j, e] = x.dataset.t.split('|'); x.textContent = T(j, e); });
   $('#cfg').setAttribute('aria-label', T('設定', 'Settings')); $('#close').setAttribute('aria-label', T('閉じる', 'Close'));
   dotLabel();
-  const k = numOf() === 'kanji', N = { 10: '十', 15: '十五', 30: '三十' };
+  const k = numOf() === 'kanji', N = { 15: '十五', 30: '三十' };
   $$('#pick button').forEach(b => b.textContent = k ? N[b.dataset.u] : b.dataset.u + 's');
 }
 const numOf = () => cfg.num || (cfg.lang === 'ja' ? 'kanji' : 'arabic');
