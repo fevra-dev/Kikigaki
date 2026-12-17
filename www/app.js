@@ -124,7 +124,6 @@ function silhouette(t, S) {
 }
 function stroke(t, S, small) {
   const b = cfg.brush; t = lift(t);
-  if (zoom === 'year') return silhouette(t, S);
   if (b === 'ink') return KB.img(t, S, inkOpts(small));
   if (KX.keys.includes(b)) return KX.draw(b, t, S, SIZE[cfg.size], cfg.sens);
   return strokeOld(t.db || [], t.dur, S);
@@ -217,7 +216,7 @@ function render() {
     for (; d <= end; d.setDate(d.getDate() + 1)) {
       const es = by.get(dk(+d)) || [];
       if (!es.length) { h += `<div class="col gap" style="width:${YW}px" aria-hidden="true">${d.getDate() === 1 ? lab(d) : ''}</div>`; continue; }
-      es.forEach((t, j) => { h += `<div class="col${j ? ' same' : ''}"${j ? ` style="margin-right:-${YW * .55}px"` : ''}>${j ? '<i></i>' : lab(d)}<div class="sk" data-id="${t.id}" role="button" tabindex="0" aria-label="${spoken(t)}" style="height:${(t.dur * S).toFixed(1)}px">${stroke(t, S, true)}</div></div>`; });
+      es.forEach((t, j) => { h += `<div class="col${j ? ' same' : ''}"${j ? ` style="margin-right:-${YW * .55}px"` : ''}>${j ? '<i></i>' : lab(d)}<div class="sk" data-id="${t.id}" role="button" tabindex="0" aria-label="${spoken(t)}" style="height:${(t.dur * S).toFixed(1)}px">${silhouette(lift(t), S)}</div></div>`; });
     }
     page.innerHTML = h; page.scrollLeft = -page.scrollWidth; cap(); return;
   }
