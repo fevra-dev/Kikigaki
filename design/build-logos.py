@@ -16,7 +16,7 @@ def uniq(svg):  # each copy gets its own gradient ids, so light and dark tiles k
 def stroke(k, night):
     return uniq(S['ink' + ('#e3e1d8' if night else '#1b1c1d')] if k == 'ink' else S[k])
 
-P = {'day': ('#e6e5dd', '#1b1c1d', '#bb2f1c'), 'night': ('#141516', '#e3e1d8', '#e5543c')}
+P = {'day': ('#e6e5dd', '#1b1c1d', '#cb3d17'), 'night': ('#141516', '#e3e1d8', '#e5603c')}
 CUT = '#f4f1ea'   # the cut-away letter of a white-letter seal stays paper-white on any ground
 
 def tile(c, mode, size, shape):
