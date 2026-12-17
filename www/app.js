@@ -75,16 +75,20 @@ const dotLabel = () => $('#dot').setAttribute('aria-label', body.dataset.s === '
 /* When the caption shows a place, on Android it is itself the way to the map: touch the coordinates, the phone's own
    map app opens there (geo:, Android picks the app). Kikigaki stays offline; only the stored precision leaves. */
 const MAP = Store.platform === 'android', ZM = [0, 11, 14, 17];
-let mapP = null;                                          // the place the caption is showing, if it can open the map
+let go = null;                                            // the caption's one action, if it has one: { l: label, run }
 const openMap = p => { const a = document.createElement('a'); a.href = `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}&z=${ZM[p.p]}`; a.click(); };
 function cap() {
   const c = $('#cap'), t = note || (body.dataset.s === 'ready' && !takes.length ? T('触れて録る', 'Touch to record') : '');
-  c.classList.toggle('map', !!(mapP && note));
-  if (mapP && note) c.innerHTML = `<button id="tomap">${t}<span>${T('地図で開く', 'Open map')}</span></button>`;
+  c.classList.toggle('go', !!(go && note));
+  if (go && note) c.innerHTML = `<button id="capgo">${t}<span>${go.l}</span></button>`;
   else c.textContent = t;
 }
-function hint(t, ms = 3200, p = null) { note = t; mapP = MAP && t ? p : null; clearTimeout(noteT); cap(); if (ms) noteT = setTimeout(() => { note = ''; mapP = null; cap(); }, ms); }
-$('#cap').addEventListener('click', e => { if (e.target.closest('#tomap') && mapP) openMap(mapP); });
+// p: a place, which on Android makes the caption open the map. act: any other single action for the caption.
+function hint(t, ms = 3200, p = null, act = null) {
+  note = t; go = !t ? null : act || (MAP && p ? { l: T('地図で開く', 'Open map'), run: () => openMap(p) } : null);
+  clearTimeout(noteT); cap(); if (ms) noteT = setTimeout(() => { note = ''; go = null; cap(); }, ms);
+}
+$('#cap').addEventListener('click', e => { if (e.target.closest('#capgo') && go) go.run(); });
 
 /* ---------- the stroke: loud → nijimi (wet, bled), quiet → kasure (dry-brush). Length = seconds. ---------- */
 let uid = 0;
@@ -102,14 +106,18 @@ function lift(t) {
   lifted.set(t, o); return o;
 }
 /* The year view: every brush becomes one quiet silhouette. At 14 px a day, texture turns to noise;
-   the shape of the loudness is what a year should show. */
+   the shape of the loudness is what a year should show. Each take is stretched over its own quiet..loud range (blended
+   with its absolute level) and barely smoothed, so two takes look different: on real takes the outline moves about
+   twice as much as a plain mapping (design/probes/year_shapes.py). Width stays within 5.7 px, clear of a same-day neighbour. */
 function silhouette(t, S) {
   const db = t.db || [], n = db.length; if (n < 2) return '';
   const fl = FLOOR[cfg.sens], e = db.map(v => Math.min(1, Math.max(0, (v - fl) / RANGE)));
-  const sm = e.map((_, i) => { let a = 0, c = 0; for (let j = Math.max(0, i - 3); j <= Math.min(n - 1, i + 3); j++) { a += e[j]; c++; } return a / c; });
+  const q = [...e].sort((a, b) => a - b), lo = q[Math.floor(n * .05)], hi = q[Math.min(n - 1, Math.floor(n * .98))];
+  const m = e.map(x => hi - lo > .02 ? .55 * ss((x - lo) / (hi - lo)) + .45 * x : x);
+  const sm = m.map((_, i) => { let a = 0, c = 0; for (let j = Math.max(0, i - 1); j <= Math.min(n - 1, i + 1); j++) { a += m[j]; c++; } return a / c; });
   const H = t.dur * S, W = 12, L = [], R = [];
   for (let i = 0; i < n; i++) {
-    const y = (H * i / (n - 1)).toFixed(1), hw = (.35 + sm[i] * 2.5) * Math.min(1, .5 + i * .25) * Math.min(1, .35 + (n - 1 - i) * .2);
+    const y = (H * i / (n - 1)).toFixed(1), hw = (.3 + sm[i] * 2.55) * Math.min(1, .5 + i * .25) * Math.min(1, .35 + (n - 1 - i) * .2);
     L.push(`${(W / 2 - hw).toFixed(2)},${y}`); R.unshift(`${(W / 2 + hw).toFixed(2)},${y}`);
   }
   return `<svg class="yr" viewBox="0 0 ${W} ${H.toFixed(1)}" width="${W}" height="${H.toFixed(1)}" aria-hidden="true"><path d="M${L.join('L')}L${R.join('L')}Z" fill="var(--ink)" opacity=".86"/></svg>`;
@@ -190,10 +198,10 @@ const glyph = l => cfg.lang === 'en' ? GI[l] : GL[l];
 const sealHTML = () => `<button id="seal" class="${lvl ? 'on' : ''}${sealing ? ' busy' : ''}" aria-label="${T('この場所の印を押す', 'Stamp this place')}"><span>${glyph(lvl)}</span></button>`;
 const markHTML = t => `<button class="mk" data-place="${t.id}" aria-label="${T('場所', 'Place')}: ${coord(t.place)}"></button>`;
 const echoHTML = () => echoes.map((t, i) => `<div class="g" style="left:${[16, 84, 32][i]}%"><div class="gs" data-id="${t.id}" role="button" aria-label="${T('山彦', 'Echo')}: ${spoken(t)}" style="height:${(t.dur * S * .5).toFixed(1)}px">${stroke(t, S * .5, true)}</div><small>${label(when(t), 1)}</small></div>`).join('');
-// Empty days are paper, not gaps (余白): each one keeps a full column of blank washi, up to a week.
-// A longer absence is held to a week's width, so it reads as time passing without becoming a long scroll.
+// Empty days are paper, not gaps (余白). One empty day keeps a full column; longer absences grow slower (square root),
+// so a week reads as longer than two days without a week of silence filling the screen. Held at 4 columns (16 days).
 const YW = 14;                                             // a day's width in the year view
-const gapHTML = r => r ? `<div class="col gap" style="width:${Math.min(r, 7) * colW()}px" aria-hidden="true"></div>` : '';
+const gapHTML = r => r ? `<div class="col gap" style="width:${Math.round(Math.min(4, Math.sqrt(r)) * colW())}px" aria-hidden="true"></div>` : '';
 
 function render() {
   stopPlay();
@@ -374,9 +382,10 @@ async function seal() {
   if (!fresh || sealing) return;                           // a second touch while locating must not skip a level
   const next = (lvl + 1) % 4;
   if (next && !fix) {                                     // one precise fix on the first touch; every later level reuses it
+    if (!(await locOn())) return hint(T('位置情報がオフです', 'Location is off'), 8000, null, { l: T('オンにする', 'Turn on'), run: () => PLACE().settings({ of: 'location' }).catch(() => {}) });
     sealing = true; $('#seal')?.classList.add('busy'); hint('…', 0);
     try { const p = await pos(true); fix = { lat: p.coords.latitude, lon: p.coords.longitude, hi: true }; }
-    catch { return hint(T('場所が分かりません', 'Location unavailable')); }
+    catch (e) { return noFix(e); }
     finally { sealing = false; $('#seal')?.classList.remove('busy'); }
   }
   lvl = next;
@@ -385,6 +394,14 @@ async function seal() {
   buzz(12);
   const b = $('#seal'); if (b) { b.firstElementChild.innerHTML = glyph(lvl); b.classList.toggle('on', !!lvl); }
   hint(lvl ? coord(fresh.place) : '', 0, fresh.place);
+}
+// With the phone's Location switch off, the web view never asks; it only times out. Ask the phone first (Android).
+const PLACE = () => native('Place');
+const locOn = async () => { try { return PLACE() ? (await PLACE().status()).on : true; } catch { return true; } };
+function noFix(e) {
+  if (e?.code === 1) return hint(T('位置情報が許可されていません', 'Location not allowed'), 8000, null,
+    PLACE() ? { l: T('許可する', 'Allow'), run: () => PLACE().settings({ of: 'app' }).catch(() => {}) } : null);
+  hint(T('場所が分かりません', 'Location unavailable'));
 }
 // Touching the paper puts the pin away: unstamped, it goes; stamped, it settles into the small red mark.
 // Nothing is lost: a take without a stamp simply has no place, as if the pin had been ignored.

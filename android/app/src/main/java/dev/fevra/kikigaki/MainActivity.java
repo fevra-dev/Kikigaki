@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(FolderPlugin.class);    // the person's own folder for takes (Storage Access Framework)
         registerPlugin(RecorderPlugin.class);  // native takes: raw input, survive screen lock, Quick Settings tile
+        registerPlugin(PlacePlugin.class);     // is the phone's Location switch on; open the screen that turns it on
         super.onCreate(savedInstanceState);
         // See-through until the page paints, so the window's paper shows (res/values*/paper.xml: light or dark with
         // the phone) instead of a fixed light colour flashing before a dark page.

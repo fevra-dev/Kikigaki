@@ -61,10 +61,10 @@ stop{stop-color:var(--ink)}
 #seal:active{transform:scale(.9)}
 #seal.busy>span{animation:br 1.2s ease infinite}  /* finding where you are can take seconds; the pin says it heard you. On the glyph, never the button: that would restart its fade-in */
 
-#cap.map{overflow:visible}                        /* so the touch zone below can reach past the 20px line */
-#tomap{font-size:inherit;letter-spacing:inherit;color:inherit}
-#tomap span{margin-left:1.2em;color:var(--ink);border-bottom:1px solid var(--ink)}
-#tomap::before{content:'';position:absolute;inset:-12px 0 -8px}   /* the whole caption line is the fingertip zone */
+#cap.go{overflow:visible}                        /* so the touch zone below can reach past the 20px line */
+#capgo{font-size:inherit;letter-spacing:inherit;color:inherit}
+#capgo span{margin-left:1.2em;color:var(--ink);border-bottom:1px solid var(--ink)}
+#capgo::before{content:'';position:absolute;inset:-12px 0 -8px}   /* the whole caption line is the fingertip zone */
 footer{display:flex;flex-direction:column;align-items:center;padding:8px 0 18px}
 #cap{position:relative;height:20px;line-height:20px;overflow:hidden;padding:0 24px;font-size:11px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
 /* two equal cells: the dot sits exactly midway between 15 and 30, whatever the glyph widths */
@@ -125,7 +125,8 @@ html[lang="ja"] .brushes .bl{width:max-content}
 .more>summary::after{content:' +';}
 .more[open]>summary::after{content:''}
 .more>.row:first-of-type{border-top:0;padding-top:0}
-.about p{margin:12px 0 0;font-size:13px;line-height:1.85;color:var(--ink)}
+.about p{margin:12px 0 0;font-size:13px;line-height:1.85;color:var(--ink);white-space:pre-line;text-wrap:pretty}
+.about .credit{margin-top:20px;font-size:11px;color:var(--mute)}
 .about p:first-child{margin-top:16px}
 #use,.quiet{margin:24px 0 0;font-size:11px;color:var(--mute)}
 .quiet{margin-top:4px}

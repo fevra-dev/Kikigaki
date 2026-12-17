@@ -34,10 +34,10 @@ async def main():
             cap = await pg.text_content('#cap')
             fails += not ok('43.7°N' in cap, f'{w} the stamp shows its place {cap!r}')
             # 2. the caption opens the map, on Android only
-            has = await pg.evaluate("!!document.querySelector('#tomap')")
+            has = await pg.evaluate("!!document.querySelector('#capgo')")
             fails += not ok(has == (plat == 'android') and (('Open map' in cap) == (plat == 'android')), f'{w} caption offers the map only on Android: {cap!r}')
             if has:
-                await pg.touchscreen.tap(*(await pg.evaluate(CENTER + "('#tomap')"))); await pg.wait_for_timeout(200)
+                await pg.touchscreen.tap(*(await pg.evaluate(CENTER + "('#capgo')"))); await pg.wait_for_timeout(200)
                 g = await pg.evaluate('_geo')
                 fails += not ok(g == ['geo:43.7,-79.4?q=43.7,-79.4&z=11'], f'{w} touching the coordinates opens the map: {g}')
             # 3. a stroke is not the paper; a drag that began on a stroke is not a touch on the paper
