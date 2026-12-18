@@ -12,6 +12,7 @@ AutoName: Kikigaki
 
 RepoType: git
 Repo: https://github.com/fevra-dev/Kikigaki.git
+Binaries: https://github.com/fevra-dev/Kikigaki/releases/download/v%v/kikigaki-%v.apk
 
 Builds:
   - versionName: 1.0.0
@@ -31,6 +32,8 @@ Builds:
       - sh scripts/prepare-android.sh
     scandelete:
       - node_modules/@capacitor/cli
+
+AllowedAPKSigningKeys: 9e5177de123cd2afe32676c097050e149b28dee19b4e7d3700cc668d553feef9
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
