@@ -30,15 +30,16 @@ const boxed = (W, H, body, defs = '') => `<svg class="br" viewBox="0 0 ${W.toFix
 const STYLES = [
   { key: 'hone', name: '骨 Bone', new: true, research: true,
     note: 'Built from the calligraphy research. An even, tensioned spine ("much bone") that swells only at real peaks, so it never turns into an "ink-pig". A hidden-tip press at the start. It ends in a dewdrop (垂露) if the sound was cut off, or a hanging needle (懸針) if it faded: even to the end, pointed only at the very tip. The brush only ever runs dry; quiet passages move fast, so white streaks open along the stroke (飛白), and only sustained sound bleeds: dark core, darker rim, grey halo.',
+    spine(t, f, S, z) { const k = S / 11 * z, n = f.n; return Array.from({ length: n }, (_, i) => Math.sin(i / (n - 1) * 2.2 + .4) * .6 * k); },
     draw(t, f, S, z) {
-      const { env, dwell, n, end } = f, k = S / 11 * z, H = t.dur * S, W = 36 * k, cx = W / 2, id = 'B' + uid++, r = rng(t.id * 53 + 7);
+      const { env, dwell, n, end } = f, k = S / 11 * z, H = t.dur * S, W = 36 * k, cx = W / 2, id = 'B' + uid++, r = rng(t.id * 53 + 7), sp = this.spine(t, f, S, z);
       let L = 1; const load = env.map(v => (L = Math.max(.12, L - .0032 * (.6 + v)), L));          // a reservoir that only empties
       const speed = dwell.map(v => 1 - v);                                                          // quiet = the brush moving fast
       const dry = env.map((v, i) => clamp((1 - load[i]) * .9 + speed[i] * .55 - .38));             // kasure needs dryness and speed together
       const prof = i => { const u = i / (n - 1); let p = u < .035 ? .78 + .22 * Math.sin(u / .035 * Math.PI / 2) : 1;
         if (end === 'harai' && u > .94) p *= Math.pow((1 - u) / .06, .9); return p; };
       const half = i => 3.4 * k * (0.85 + .7 * ss((env[i] - .5) / .4)) * prof(i);                  // bone first; flesh only at peaks
-      const xc = i => cx + Math.sin(i / (n - 1) * 2.2 + .4) * .6 * k;
+      const xc = i => cx + sp[i];
       const core = outline(n, H, xc, half), halo = outline(n, H, xc, i => half(i) * 2.1);
       const wet = i => ss((dwell[i] - .45) / .35) * load[i];
       let streaks = '';
@@ -53,12 +54,14 @@ const STYLES = [
     } },
   { key: 'living', name: '運筆 Living brush', new: true,
     note: 'Ink behaves like ink. The brush runs dry as the take goes on; a strong attack re-dips it. It enters with a hidden tip (蔵鋒), and ends with a stop (止め) if the sound was cut off, or a sweeping release (払い) if it faded. Sustained sound bleeds; brief sound does not.',
+    spine(t, f, S, z) { const k = S / 11 * z, n = f.n;
+      return Array.from({ length: n }, (_, i) => { const u = i / (n - 1); return Math.sin(u * 2.4 + .5) * .8 * k - (f.end === 'harai' && u > .8 ? Math.pow((u - .8) / .2, 2) * 3 * k : 0); }); },
     draw(t, f, S, z) {
-      const { env, load, dwell, n, end } = f, k = S / 11 * z, H = t.dur * S, W = 34 * k, cx = W / 2, id = 'L' + uid++;
+      const { env, load, dwell, n, end } = f, k = S / 11 * z, H = t.dur * S, W = 34 * k, cx = W / 2, id = 'L' + uid++, sp = this.spine(t, f, S, z);
       const prof = i => { const u = i / (n - 1); let p = u < .04 ? .7 + .3 * Math.sin(u / .04 * Math.PI / 2) : 1;
         if (end === 'harai' && u > .8) p *= Math.pow((1 - u) / .2, .75) * .95 + .05; if (end === 'tome' && u > .97) p *= .85; return p; };
       const half = i => (1.3 + env[i] * 12 * (.55 + .45 * load[i])) * k * prof(i) / 2;
-      const xc = i => { const u = i / (n - 1); return cx + Math.sin(u * 2.4 + .5) * .8 * k - (end === 'harai' && u > .8 ? Math.pow((u - .8) / .2, 2) * 3 * k : 0); };
+      const xc = i => cx + sp[i];
       const core = outline(n, H, xc, half), wide = outline(n, H, xc, i => half(i) * 1.6);
       const wet = i => ss((env[i] - .35) / .35) * load[i], dry = i => clamp(1 - load[i] * (.6 + env[i]));
       const defs = grad(id + 'b', n, i => wet(i) * ss((dwell[i] - .3) / .4) * .45) + grad(id + 'w', n, i => .15 + .85 * (1 - dry(i))) + grad(id + 'd', n, i => dry(i) * .95);
@@ -87,9 +90,10 @@ const STYLES = [
     } },
   { key: 'ito', name: '糸 Thread', new: true,
     note: 'The most minimal: a single hairline (遊糸) that thickens only slightly with sound, and sways where it was loud, like a thread in a draft. Silence is a straight line.',
+    spine(t, f, S, z) { const k = S / 11 * z, r = rng(t.id * 13 + 1); let ph = 0, drift = 0;
+      return f.env.map(v => { ph += .06 + v * .16 + r() * .05; drift += (r() - .5) * .3 * v; drift *= .96; return (Math.sin(ph) * v * 5 + drift) * k; }); },
     draw(t, f, S, z) {
-      const { env, n } = f, k = S / 11 * z, H = t.dur * S, W = 30 * k, cx = W / 2;
-      const r = rng(t.id * 13 + 1); let ph = 0, drift = 0; const xs = env.map(v => { ph += .06 + v * .16 + r() * .05; drift += (r() - .5) * .3 * v; drift *= .96; return cx + (Math.sin(ph) * v * 5 + drift) * k; });
+      const { env, n } = f, k = S / 11 * z, H = t.dur * S, W = 30 * k, cx = W / 2, xs = this.spine(t, f, S, z).map(x => cx + x);
       return boxed(W, H, `<path d="${outline(n, H, i => xs[i], i => (.35 + env[i] * 1.3) * k)}" class="ink"/>`);
     } },
   { key: 'samon', name: '砂紋 Raked sand', new: true,
@@ -120,10 +124,18 @@ const STYLES = [
 ];
 const BY = Object.fromEntries(STYLES.map(s => [s.key, s]));
 // t: a take; S: px per second; z: size multiplier; sens: 0..2
+const seeded = t => ({ ...t, id: Math.abs(Math.floor(t.id / 1000)) % 2147483 || 1, dur: t.dur });
 function draw(key, t, S, z, sens) {
   const st = BY[key]; if (!st || !t.db || t.db.length < 3) return '';
-  const tt = { ...t, id: Math.abs(Math.floor(t.id / 1000)) % 2147483 || 1, dur: t.dur };
+  const tt = seeded(t);
   return st.draw(tt, features(tt, sens), S, z);
 }
-return { draw, keys: Object.keys(BY) };
+// The brush's centre line, for the playhead: u (0..1 down the take) → px from the middle of the column.
+// Brushes that do not sway (and Smoke, whose two threads drift either side of the middle) stay on the middle.
+function axis(key, t, S, z, sens) {
+  const st = BY[key]; if (!st?.spine || !t.db || t.db.length < 3) return () => 0;
+  const tt = seeded(t), a = st.spine(tt, features(tt, sens), S, z), n = a.length - 1;
+  return u => { const x = Math.max(0, Math.min(1, u)) * n, i = Math.floor(x), f = x - i; return a[i] + ((a[Math.min(n, i + 1)] ?? a[i]) - a[i]) * f; };
+}
+return { draw, axis, keys: Object.keys(BY) };
 })();

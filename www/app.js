@@ -498,7 +498,7 @@ async function play(id, el, from = 0) {
   v ||= elementVoice(blob, t); me.v = v;
   // Follow the spine of the stroke, not the middle of the column: Ink sways and leans a little.
   const h = el.clientHeight, sc = el.classList.contains('gs') ? S * .5 : S, small = zoom === 'year' || el.classList.contains('gs');
-  const ax = cfg.brush === 'ink' ? KB.axis(t, sc, inkOpts(small)) : () => 0;
+  const ax = cfg.brush === 'ink' ? KB.axis(t, sc, inkOpts(small)) : KX.keys.includes(cfg.brush) ? KX.axis(cfg.brush, lift(t), sc, SIZE[cfg.size], cfg.sens) : () => 0;
   const art = me.art = el.querySelector('svg,img'), off = art ? art.getBoundingClientRect().top - el.getBoundingClientRect().top : 0;
   me.dim = .25;
   me.at = u => {
