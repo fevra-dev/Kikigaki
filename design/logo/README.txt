@@ -13,7 +13,8 @@ overwrite the brush icons, so do not run it unless you mean to switch back.
 The seal: 聞 (kiku, "to listen"), cut white into vermilion (白文印). Straight, square, corner radius 3%.
 The character is the app's serif (SIL OFL 1.1) converted to an outline, so no font is needed.
 
-Colours   vermilion #bb2f1c (night #e5543c) · washi #e6e5dd · night #141516 · letter #f4f1ea
+Colours   vermilion #cb3d17 (night #e5603c), the ground of the brush icon (since 2026-12-17; the seal files below
+          still carry the earlier #bb2f1c / #e5543c) · washi #e6e5dd · night #141516 · letter #f4f1ea
 
 seal.svg / seal-512|1024|2048.png    the seal alone; the letter is cut through (transparent)
 seal-white-letter.svg / -1024.png    the seal alone; the letter filled paper-white (any background)

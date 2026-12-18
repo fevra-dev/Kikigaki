@@ -30,7 +30,7 @@ const SIZE = { thin: .72, mid: 1, bold: 1.35 }, SPACE = { close: 34, mid: 46, ai
 // neighbour (design/probes/brush_sizes.py). Thin and Medium keep the spacing as chosen.
 const room = () => Math.max(1, SIZE[cfg.size]), colW = () => Math.round(SPACE[cfg.space] * room());
 // Paper and ink. "auto" follows the phone's light/dark setting.
-const PAPER = { washi: ['#e6e5dd', '#5c5b55', '#1b1c1d1f', '#bb2f1c'], white: ['#f7f6f2', '#5c5b55', '#1b1c1d1f', '#bb2f1c'], night: ['#141516', '#8d8b83', '#e3e1d81f', '#e5543c'] };
+const PAPER = { washi: ['#e6e5dd', '#5c5b55', '#1b1c1d1f', '#cb3d17'], white: ['#f7f6f2', '#5c5b55', '#1b1c1d1f', '#cb3d17'], night: ['#141516', '#8d8b83', '#e3e1d81f', '#e5603c'] };
 const INK = { sumi: ['#1b1c1d', '#e3e1d8'], pale: ['#626467', '#a8a69e'], indigo: ['#203a66', '#b3c4e6'], warm: ['#6a4126', '#d8b994'] };
 const darkQ = matchMedia('(prefers-color-scheme: dark)');
 function look() {
@@ -498,7 +498,7 @@ async function play(id, el, from = 0) {
   v ||= elementVoice(blob, t); me.v = v;
   // Follow the spine of the stroke, not the middle of the column: Ink sways and leans a little.
   const h = el.clientHeight, sc = el.classList.contains('gs') ? S * .5 : S, small = zoom === 'year' || el.classList.contains('gs');
-  const ax = cfg.brush === 'ink' ? KB.axis(t, sc, inkOpts(small)) : () => 0;
+  const ax = cfg.brush === 'ink' ? KB.axis(t, sc, inkOpts(small)) : KX.keys.includes(cfg.brush) ? KX.axis(cfg.brush, lift(t), sc, SIZE[cfg.size], cfg.sens) : () => 0;
   const art = me.art = el.querySelector('svg,img'), off = art ? art.getBoundingClientRect().top - el.getBoundingClientRect().top : 0;
   me.dim = .25;
   me.at = u => {
