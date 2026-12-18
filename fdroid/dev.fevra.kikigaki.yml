@@ -21,12 +21,16 @@ Builds:
     sudo:
       - apt-get update
       - apt-get install -y npm
-    init: cd ../.. && npm ci --ignore-scripts
-    prebuild: cd ../.. && sh scripts/prepare-android.sh
-    scandelete:
-      - node_modules/@capacitor/ios
+    init:
+      - cd ../..
+      - npm ci --ignore-scripts
     gradle:
       - yes
+    prebuild:
+      - cd ../..
+      - sh scripts/prepare-android.sh
+    scandelete:
+      - node_modules/@capacitor/cli
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
